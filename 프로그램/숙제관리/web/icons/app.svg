@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- 데바로그 아이콘: 속 빈 D + 눕힌 L(체크) -->
+  <rect width="256" height="256" rx="56" fill="#122a34"/>
+  <path d="M30 50 H70 A78 78 0 0 1 70 206 H30 Z M62 82 H70 A46 46 0 0 1 70 174 H62 Z" fill="#e6f5f8" fill-rule="evenodd"/>
+  <path d="M0 -127 V0 H67" transform="translate(172 204) rotate(-35)" fill="none" stroke="#122a34" stroke-width="48"/>
+  <path d="M0 -118 V0 H58" transform="translate(172 204) rotate(-35)" fill="none" stroke="#35d6d0" stroke-width="30"/>
+</svg>

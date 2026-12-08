@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>데바로그 결산</title>
+<link rel="stylesheet" href="daeva.css">
+<style>
+  :root{--bg:#0b141a;--panel:#111d25;--card:#15232c;--card2:#18303a;--line:#22363f;--txt:#e6eef0;--sub:#7f96a0;--dim:#5a707a;
+    --gold:#f2c55c;--teal:#3fd4c8;--in:#7fb2ff;--out:#ff8a8a;--pos:#5bd583;--neg:#ff6b61}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:"맑은 고딕",sans-serif;font-size:12.5px;overflow:hidden}
+  *{box-sizing:border-box}
+  .win{position:relative;border:1px solid #2a4350;border-radius:12px;height:100vh;display:flex;flex-direction:column;background:var(--panel);overflow:hidden}
+  header{display:flex;gap:12px;white-space:nowrap;align-items:center;padding:8px 12px;background:#14232c;border-bottom:1px solid var(--line);cursor:move;user-select:none}
+  header strong{font-size:14px;font-weight:800;letter-spacing:.02em}
+  header>*{flex:none}
+  header .nav{flex:1;justify-content:center;display:flex;align-items:center;gap:8px;cursor:default}
+  header .nav span{color:#b5c7ce;font-size:12px;width:220px;text-align:center;font-weight:700}
+  header .right{display:flex;justify-content:flex-end;align-items:center;gap:8px;cursor:default}
+  button{background:#1d2e37;border:1px solid #33505d;color:var(--txt);border-radius:7px;padding:3px 10px;cursor:pointer;font:inherit;font-weight:700}
+  button:hover{background:#263d48}
+  .x{background:none;border:0;color:var(--sub);font-size:18px;padding:0 4px}
+  .segs{display:inline-flex;background:#0f1a21;border:1px solid #2a4350;border-radius:999px;padding:2px;gap:2px}
+  .segs button{border:0;background:none;border-radius:999px;padding:3px 11px;color:var(--sub)}
+  .segs button.on{background:#24505b;color:#fff}
+  main{padding:12px 14px 16px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:12px}
+  section{background:var(--card);border-radius:12px;padding:10px 12px}
+  section > h3{margin:0 0 8px;font-size:12px;font-weight:800;color:#b5c7ce;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  section > h3 small{color:var(--dim);font-weight:400}
+  /* 1. 요약 */
+  .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:none;padding:0}
+  .stat{background:var(--card);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center}
+  .stat .ic{grid-row:span 3;display:flex}
+  .stat .ic img{width:26px;height:26px}
+  .stat .ic img + img{margin-left:-12px}
+  .stat .t{color:var(--sub);font-size:11px;font-weight:700}
+  .stat .net{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+  .stat .io{font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums}
+  .stat .io b{font-weight:700;white-space:nowrap}   /* "-1.7억" 이 숫자·단위로 쪼개져 두 줄 되지 않게 */
+  .in{color:var(--in)}.out{color:var(--out)}.pos{color:var(--pos)}.neg{color:var(--neg)}.muted{color:var(--sub);font-size:11px}
+  /* 2. 요일별 */
+  .legend{display:flex;gap:12px;align-items:center;font-size:11px;color:var(--sub);font-weight:400}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  svg text{font-family:"맑은 고딕",sans-serif}
+  .daycard{fill:#1a2a33;cursor:pointer}
+  .daycard:hover{fill:#1f333d}
+  .daycard.sel{fill:#1d3a45;stroke:#2e5a68}
+  /* 3. 사용처 */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .empty{color:var(--dim);font-size:11px;padding:4px 6px 10px}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  td,th{padding:5px 6px;border-bottom:1px solid #1c2e37;text-align:left;font-weight:400}
+  th{color:var(--sub);font-size:11px;font-weight:700;position:sticky;top:0;background:var(--card)}
+  td.r,th.r{text-align:right}
+  .cats td{border:0;padding:3px 4px;cursor:pointer}
+  .cats tr:hover td{background:#1c2f38}
+  .cats tr.on td{background:#22505b}
+  .bar{height:8px;border-radius:4px;background:var(--out);opacity:.85}
+  .bar.in{background:var(--in)}
+  .dun td.k{color:var(--in)}.dun td.b{color:#6ff0e4}.dun .dim{color:var(--dim);font-size:11px}
+  .dun td.ph{width:36%}.dun .phw{display:flex;align-items:center;gap:8px}.dun .trk{flex:1;min-width:0}
+  .dun td.ph b{white-space:nowrap;min-width:52px;text-align:right}
+  tr.sumrow td{background:#1a3540;font-weight:800;border-bottom:1px solid #2c4a57}
+  tr.sumrow td:nth-child(3){white-space:nowrap}
+  tr.sumrow{cursor:pointer}
+  tr.sumrow:hover td{background:#1f4150}
+  tr.sumrow .tog{display:inline-block;width:12px;color:var(--teal)}
+  tr.sub td{background:#13222a}
+  tr.sub td:nth-child(3){padding-left:22px;color:#b5c7ce}
+  .filter{display:flex;align-items:center;gap:6px;margin:0 0 6px;color:#cfe3ea;font-size:12px}
+  .filter button{padding:0 8px;font-size:11px}
+  .unk td{border-bottom:1px solid #1c2e37;vertical-align:middle}
+  .unk input{width:140px;background:#0f1a21;border:1px solid #33505d;color:var(--txt);border-radius:6px;padding:3px 6px;font:inherit;font-size:11.5px}
+  .unk button{margin-left:4px;padding:2px 8px;font-size:11px}
+  .labelmsg{background:#173a2c;color:#9be8b3;border-radius:7px;padding:6px 9px;margin:0 0 8px;font-size:11.5px}
+  .note{color:var(--dim);font-size:10.5px;text-align:center;margin:0}
+  .vbadge{display:block;margin:10px 0 6px;padding:7px 12px;border-radius:10px;font-size:13px;font-weight:800}
+  .vbadge.ok{background:rgba(34,197,94,.14);color:#4ade80}
+  .vbadge.bad{background:rgba(239,68,68,.18);color:#ff8a80}
+  .vbadge .muted{font-weight:600}
+  .tamper{color:#ff8a80;font-weight:800}
+  .err{color:var(--neg);padding:20px}
+  /* 크기 조절: 오른쪽 끝·아래 끝·오른쪽 아래 모서리 */
+  .grip{position:absolute;z-index:5}
+  .grip.r{top:40px;right:0;width:6px;bottom:14px;cursor:ew-resize}
+  .grip.b{left:0;right:14px;bottom:0;height:6px;cursor:ns-resize}
+  .grip.rb{right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;
+    background:linear-gradient(135deg,transparent 55%,#3c5966 55%,#3c5966 62%,transparent 62%,transparent 72%,#3c5966 72%,#3c5966 79%,transparent 79%);border-radius:0 0 12px 0}
+  .chars{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .chars .segs{flex-wrap:wrap}
+  .beta{font-size:11px;color:#f0c674;background:#3a3420;border-radius:6px;padding:2px 7px;white-space:nowrap}
+  .prune{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:10px;margin-right:auto;font-weight:400}
+  section > h3{flex-wrap:wrap}
+  .segs button,.prune .pb,.prune small,.legend span{white-space:nowrap}
+  .dlg-bg{position:fixed;inset:0;z-index:50;background:rgba(5,10,14,.6);display:flex;align-items:center;justify-content:center}
+  .dlg .fn{display:inline-block;margin:4px 0;color:#fff;word-break:break-all}
+  .dlg{width:380px;background:#14242d;border:1px solid #3c5966;border-radius:12px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .dlg h4{margin:0 0 10px;font-size:15px}
+  .dlg p{margin:0 0 10px;line-height:1.55;color:#cfe3ea}
+  .dlg .mail{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0b1922;border:1px solid #2a4350;border-radius:8px;padding:8px 10px;margin-bottom:10px}
+  .dlg .mail b{font-size:14px;color:#7fb2ff;user-select:text}
+  .dlg button,.dlg .b2{border:1px solid #3c5966;background:#24343d;color:#dfeef3;border-radius:8px;padding:5px 12px;cursor:pointer;font:inherit;font-size:12px;text-decoration:none}
+  .dlg .btns{display:flex;justify-content:flex-end;gap:6px}
+  .dlg .ok{background:#3b82f6;border-color:#3b82f6;color:#fff}
+  .pb{border:1px solid #2a4350;background:#0f1a21;color:var(--sub);border-radius:999px;padding:3px 10px;font-size:11.5px;cursor:pointer;white-space:nowrap}
+  .pb:hover{color:#fff}
+  .prune .pb{border:1px solid #2a4350;background:#0f1a21;color:var(--sub);border-radius:999px;padding:3px 10px;font-size:11.5px;cursor:pointer}
+  .prune .pb:hover{color:#fff}
+  .prune .pb.armed{background:#d33;border-color:#d33;color:#fff}
+  .rowf{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+  .more{display:block;margin:8px auto 0;border:1px solid #2a4350;background:#0f1a21;color:var(--sub);border-radius:999px;padding:4px 16px;cursor:pointer}
+  .more:hover{color:#fff}
+  .fold{border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer}
+  .chars .cb{position:relative;display:inline-flex}
+  .chars .cx{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:#5a1d1d;color:#ffb3b3;
+    font:700 12px/16px sans-serif;text-align:center;font-style:normal;cursor:pointer;display:none;z-index:2}
+  .chars .cb:hover .cx,.chars .cx.armed{display:block}
+  .chars .cx:hover,.chars .cx.armed{background:#d33;color:#fff}
+  .stat .vs{font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums}
+  .stat .vs b{font-weight:800;white-space:nowrap}
+  .stat .vs{grid-column:1/-1}
+  .trend{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .tw{background:#101c23;border:1px solid transparent;border-radius:10px;padding:8px 10px;display:grid;gap:3px}
+  .tw.on{border-color:#2f6470;background:#13262e}
+  .tw .wl{font-size:11px;color:var(--sub);font-weight:700}
+  .tw .wn{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+  .tw .tb{display:grid;grid-template-columns:22px 1fr 52px;align-items:center;gap:6px;font-size:11px;color:var(--sub)}
+  .tw .tb i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#2f6fe0,#5b9dff)}
+  .tw .tb i.o{background:linear-gradient(90deg,#d63a3a,#ff6b6b)}
+  .tw .tb b{text-align:right;font-variant-numeric:tabular-nums}
+  @media (max-width:640px){.sum,.grid2{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="daeva-b.css">
+</head>
+<body>
+<div class="win">
+  <header data-handle>
+    <strong>주간 결산</strong>
+    <div class="nav">
+      <button type="button" data-week="-1">◀</button>
+      <span id="range">불러오는 중…</span>
+      <button type="button" data-week="1">▶</button>
+    </div>
+    <div class="right"><span id="curseg"></span><span class="beta" title="일부 수입·지출이 빠지거나 잘못 분류될 수 있어요">⚠ 참고용</span><button type="button" class="x" data-close title="닫기">×</button></div>
+  </header>
+  <main id="body"></main>
+  <div class="grip r" data-grip="r"></div><div class="grip b" data-grip="b"></div><div class="grip rb" data-grip="rb"></div>
+</div>
+<script>
+(() => {
+  const api = () => window.pywebview?.api;
+  const fmt = v => Number(v || 0).toLocaleString("ko-KR");
+  const man = v => { v = Number(v || 0); const a = Math.abs(v);
+    return a >= 1e8 ? (v / 1e8).toFixed(1) + "억" : a >= 1e4 ? Math.round(v / 1e4).toLocaleString("ko-KR") + "만" : fmt(v); };
+  const manN = v => man(v).replace("만", "");          // 그래프 안: "만" 생략 (단위 표시는 따로)
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+  // cur = 아래 사용처·내역에 쓰는 키나 종류 (위 오른쪽 버튼), 그래프는 둘 다 쌓아서 보여줌
+  let week = 0, ch = "", data = null, cur = "all", rowDir = "all", selDay = null, rowCat = null, rowsOpen = false, chartMode = "day", rowChar = "";   // rowChar = 내역에서 볼 캐릭터 이름   // 내역은 기본 접힘 (사용처를 누르면 펼침)
+  const opened = new Set();     // 펼친 합계 묶음 (기본은 닫힘: 합계 줄만 보임)
+  const NAME = {kina: "키나", bound: "각인 키나", all: "키나+각인 키나"};
+  const CURS = [["all", "전체"], ["kina", "키나"], ["bound", "각인 키나"]];
+  const ICON = {kina: "icons/kina.svg", bound: "icons/bound-kina.svg"};
+  const pair = (o, k) => k === "all" ? [o.kina[0] + o.bound[0], o.kina[1] + o.bound[1]] : o[k];
+  const curOk = r => cur === "all" || r.cur === cur;
+  const signed = v => (v > 0 ? "+" : v < 0 ? "-" : "") + man(Math.abs(v));
+
+  let loadSeq = 0;   // 주를 빨리 넘길 때: 가장 마지막 요청의 대답만 그림
+  async function load() {
+    const my = ++loadSeq, key = `${week}|${ch}`;
+    let got;
+    try { got = await (await fetch(`/api/report?week=${week}&char=${encodeURIComponent(ch)}`, {cache: "no-store"})).json(); }
+    catch (e) { got = null; }
+    if (my !== loadSeq) return;
+    if (!got || got.error) {
+      if (data && !data.error && data._key === key) return;   // 같은 화면 새로고침이 실패하면 이전 화면 그대로
+      got = got || {error: "불러오지 못했어요. 잠시 후 다시 열어 주세요"};
+    }
+    got._key = key;
+    data = got;
+    render();
+  }
+
+  // ---- 1. 요약 (키나 / 각인 키나 / 합계) ----
+  function stat(k) {
+    const [i, o] = pair(data.total, k), net = i - o;
+    const ic = k === "all" ? `<img src="${ICON.kina}"><img src="${ICON.bound}">` : `<img src="${ICON[k]}">`;
+    return `<div class="stat"><span class="ic">${ic}</span><span class="t">${NAME[k]} 순이익</span>
+      <span class="net ${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : "-"}${fmt(Math.abs(net))}</span>
+      <span class="io"><b class="in">+${man(i)}</b> · <b class="out">-${man(o)}</b></span></div>`;
+  }
+  // 지난 주 대비: 이번 주면 지난 주 '같은 시점까지'와 비교 (공정하게)
+  function vsPrev(k, net) {
+    const [pi, po] = pair(data.prev, k);
+    if (!pi && !po) return `<span class="vs">지난 주 기록 없음</span>`;
+    const d = net - (pi - po), pct0 = (pi - po) ? Math.round(d / Math.abs(pi - po) * 100) : null;
+    const pct = pct0 != null && Math.abs(pct0) <= 300 ? pct0 : null;       // 지난 주 값이 너무 작으면 %는 뜻이 없어 숨김
+    return `<span class="vs" title="지난 주${data.prevPartial ? " 같은 시점까지" : ""} 순이익 ${signed(pi - po)}">지난 주${data.prevPartial ? " 이맘때" : ""} 대비 <b class="${d >= 0 ? "pos" : "neg"}">${signed(d)}${pct == null ? "" : ` (${d >= 0 ? "▲" : "▼"}${Math.abs(pct)}%)`}</b></span>`;
+  }
+  // 4주 추이: 주마다 순이익(큰 숫자) + 번/쓴 막대 — 위 오른쪽 버튼(전체/키나/각인) 따라감
+  function trendBox() {
+    const tr = data.trend.slice(-4), ws = tr.map(w => pair(w, cur)), max = Math.max(1, ...ws.flat());
+    return `<section><h3>4주 추이 <small class="muted">${NAME[cur]} · 순이익</small></h3><div class="trend">${tr.map((w, i) => {
+      const [a, b] = ws[i], net = a - b, last = i === 3;
+      return `<div class="tw${last ? " on" : ""}"><span class="wl">${w.start}~${last && week === 0 ? " (이번 주)" : ""}</span>
+        <span class="wn ${!a && !b ? "muted" : net >= 0 ? "pos" : "neg"}">${!a && !b ? "기록 없음" : signed(net)}</span>
+        <span class="tb">수입<i style="width:${a / max * 100}%"></i><b class="in">${man(a)}</b></span>
+        <span class="tb">지출<i class="o" style="width:${b / max * 100}%"></i><b class="out">${man(b)}</b></span></div>`;
+    }).join("")}</div></section>`;
+  }
+
+  // ---- 2. 요일별 (카드형): 날마다 카드 1장, 왼쪽 기둥 = 번 키나, 오른쪽 흐린 기둥 = 쓴 키나 ----
+  function rr(x, y, w, h, r, fill, extra = "") {        // 위쪽 모서리만 둥근 기둥
+    if (h <= 0) return "";
+    r = Math.min(r, h, w / 2);
+    return `<path d="M${x},${y + h} L${x},${y + r} Q${x},${y} ${x + r},${y} L${x + w - r},${y} Q${x + w},${y} ${x + w},${y + r} L${x + w},${y + h} Z" fill="${fill}" ${extra}/>`;
+  }
+  // 요일별 = 이번 주 7일, 주간별 = 최근 4주. 수입 = 파랑(진한 파랑 키나 + 하늘색 각인), 지출 = 빨강(빨강 키나 + 분홍 각인)
+  // 주간별: 요일별처럼 기록이 있는 첫 주부터 왼쪽에 채우고, 남는 칸은 오른쪽에 다음 주들로
+  function weekItems() {
+    const a = data.trend, L = a.length;
+    let first = a.findIndex(w => w.kina[0] + w.kina[1] + w.bound[0] + w.bound[1] > 0);
+    if (first < 0) first = L - 1;
+    const items = a.slice(first).map((w, j) => {
+      const i = first + j;
+      return {...w, day: `${w.start}~ (${i === L - 1 ? (week === 0 ? "이번 주" : "이 주") : `${L - 1 - i}주 전`})`};
+    });
+    const [m, d] = a[L - 1].start.split("/").map(Number), y = new Date(data.start_ts * 1000 + 9 * 3600e3).getUTCFullYear();   // 한국 시간 기준 연도
+    for (let k = 1; items.length < L; k++) {
+      const t = new Date(y, m - 1, d + 7 * k), md = `${String(t.getMonth() + 1).padStart(2, "0")}/${String(t.getDate()).padStart(2, "0")}`;
+      items.push({start: md, kina: [0, 0], bound: [0, 0], day: `${md}~ (${k === 1 ? "다음 주" : `${k}주 뒤`})`});
+    }
+    return items;
+  }
+  function chart() {
+    const byWeek = chartMode === "week";
+    const items = byWeek
+      ? weekItems()
+      : data.days;
+    const n = items.length, W = 860, H = 330, top = 34, base = 228, bw = W / n;
+    const max = Math.max(1, ...items.flatMap(d => [d.kina[0] + d.bound[0], d.kina[1] + d.bound[1]]));
+    const sc = (base - top) / max, sel = byWeek ? items.findIndex(w => / \((이번 주|이 주)\)$/.test(w.day)) : dayIndex();
+    const wk = "월화수목금토일";
+    let g = `<defs>
+      <linearGradient id="gki" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b9dff"/><stop offset="1" stop-color="#2f6fe0"/></linearGradient>
+      <linearGradient id="gbi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd8ff"/><stop offset="1" stop-color="#5fb4f0"/></linearGradient>
+      <linearGradient id="gko" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#d63a3a"/></linearGradient>
+      <linearGradient id="gbo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffaaaa"/><stop offset="1" stop-color="#f07a7a"/></linearGradient></defs>`;
+    items.forEach((d, i) => {
+      const cx = i * bw, w = Math.min(28, bw * 0.24), gap = 8, xs = [cx + bw / 2 - w - gap / 2, cx + bw / 2 + gap / 2];
+      g += `<rect class="daycard ${i === sel ? "sel" : ""}" ${byWeek ? "" : `data-day="${i}"`} x="${cx + 4}" y="4" width="${bw - 8}" height="${H - 8}" rx="12"><title>${d.day}</title></rect>`;
+      g += `<line x1="${cx + 14}" x2="${cx + bw - 14}" y1="${base}" y2="${base}" stroke="#2a3f49" pointer-events="none"/>`;
+      [[0, 1], [1, -1]].forEach(([idx, sign], j) => {
+        const x = xs[j], vk = d.kina[idx], vb = d.bound[idx], hk = vk * sc, hb = vb * sc;
+        const gk = sign > 0 ? "url(#gki)" : "url(#gko)", gb = sign > 0 ? "url(#gbi)" : "url(#gbo)";
+        const op = 1, tip = `${sign > 0 ? "수입" : "지출"} 키나 ${sign > 0 ? "+" : "-"}${fmt(vk)} / 각인 ${sign > 0 ? "+" : "-"}${fmt(vb)}`;
+        let bar = "";
+        if (hk && hb) bar = rr(x, base - hk - hb, w, hb, 7, gb) + `<rect x="${x}" y="${base - hk + 1.5}" width="${w}" height="${Math.max(0, hk - 1.5)}" fill="${gk}"/>`;
+        else if (hb) bar = rr(x, base - hb, w, hb, 7, gb);
+        else if (hk) bar = rr(x, base - hk, w, hk, 7, gk);
+        if (bar) g += `<g opacity="${op}" ${byWeek ? "" : `data-day="${i}" style="cursor:pointer"`}><title>${tip}</title>${bar}</g>`;
+        [[vk, base - hk, hk], [vb, base - hk - hb, hb]].forEach(([v, y0, h]) => {
+          if (v && h >= 15) g += `<text x="${x + w / 2}" y="${y0 + h / 2 + 3.5}" text-anchor="middle" font-size="9" font-weight="800" fill="#0b141a" pointer-events="none">${sign < 0 ? "-" : ""}${manN(v)}</text>`;
+        });
+        const tot = vk + vb;
+        if (tot) g += `<text x="${x + w / 2}" y="${base - hk - hb - 6}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${sign > 0 ? "#9cc4ff" : "#ff9c9c"}" pointer-events="none">${sign > 0 ? "+" : "-"}${manN(tot)}</text>`;
+      });
+      const net = d.kina[0] + d.bound[0] - d.kina[1] - d.bound[1];
+      const col = net > 0 ? "#5bd583" : net < 0 ? "#ff6b61" : "#566b75";
+      g += `<rect x="${cx + bw / 2 - 36}" y="${base + 12}" width="72" height="22" rx="11" fill="${col}" fill-opacity="0.16" pointer-events="none"/>`;
+      g += `<text x="${cx + bw / 2}" y="${base + 27}" text-anchor="middle" font-size="12" font-weight="800" fill="${col}" pointer-events="none">${net ? signed(net) : "±0"}</text>`;
+      const [md, dw] = byWeek ? [d.day.split(" ")[0], (d.day.match(/\((.+)\)/) || [])[1] || ""]
+        : [d.day.slice(0, 5), (d.day.match(/\((.)\)/) || [])[1] || ""];
+      g += `<text x="${cx + bw / 2}" y="${base + 62}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${i === sel ? "#ffffff" : "#e6eef0"}" pointer-events="none">${dw}</text>`;
+      g += `<text x="${cx + bw / 2}" y="${base + 79}" text-anchor="middle" font-size="10" fill="#7f96a0" pointer-events="none">${md}</text>`;
+    });
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`;
+  }
+
+  // ---- 3. 사용처별 합치기 ----
+  function dayIndex() {
+    if (selDay != null) return selDay;
+    if (week !== 0) return 6;
+    return Math.max(0, Math.min(6, Math.floor((Date.now() / 1000 - data.start_ts) / 86400)));
+  }
+  // agg = 서버가 미리 합친 [날짜·사용처·키나 종류·방향·캐릭터]별 합계 (내역은 2,000줄까지만 오지만 이건 전부)
+  function group(list, sign) {
+    const by = {};
+    list.filter(a => (cur === "all" || a.cur === cur) && a.sign === sign).forEach(a => {
+      const c = by[a.cat] ??= {sum: 0, n: 0, chars: {}};
+      c.sum += a.sum; c.n += a.n;
+      c.chars[a.char] = (c.chars[a.char] || 0) + a.sum;
+    });
+    return Object.entries(by).sort((a, b) => b[1].sum - a[1].sum);
+  }
+
+  // ---- 4. 사용처별 전체 (이번 주): 쓴 곳 | 번 곳 ----
+  function catTable(sign) {
+    const g = group(data.agg, sign), max = Math.max(1, ...g.map(([, c]) => c.sum)), all = g.reduce((a, [, c]) => a + c.sum, 0);
+    if (!g.length) return `<div class="empty">기록이 없어요</div>`;
+    return `<table class="cats">${g.map(([cat, c]) => `<tr data-topcat="${esc(cat)}" class="${rowCat === cat ? "on" : ""}">
+      <td style="width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px">${esc(cat)}</td>
+      <td><div class="bar ${sign > 0 ? "in" : ""}" style="width:${Math.max(3, c.sum / max * 100)}%"></div></td>
+      <td class="r ${sign > 0 ? "in" : "out"}" style="width:62px">${man(c.sum)}</td>
+      <td class="r muted" style="width:34px">${Math.round(c.sum / Math.max(1, all) * 100)}%</td></tr>`).join("")}</table>`;
+  }
+
+  // ---- 4-1. 기타 이름 붙이기: 기타 기록을 핵심 패킷 묶음별로, 이름을 쓰면 아이온랩 규칙에 배움 ----
+  let labelMsg = "";
+  // 기타 묶음: 최근 것부터, 처음엔 3개만 → '더보기'마다 10개씩 더 (쓰던 이름은 다시 그려도 남김)
+  let unkShow = 3;
+  const unkVals = {};
+  const unkList = () => (data.unknown || []).filter(g => cur === "all" || g.cur === cur)
+    .sort((a, b) => String(b.last).localeCompare(String(a.last)));
+  function unknownBox() {
+    const all = unkList(), list = all.slice(0, unkShow);
+    if (!all.length) return "";
+    return `<section><h3><span>기타 이름 붙이기 <small>${all.length}묶음 · 이름을 쓰면 다음부터 자동으로 분류돼요</small></span>
+      <button type="button" class="pb" data-kexport title="내가 정한 사용처 분류만 파일로 저장해요 (캐릭터·금액 정보는 안 들어가요). 개발자에게 보내 주면 다음 업데이트에 반영돼요">분류 기록 내보내기</button></h3>
+      ${labelMsg ? `<div class="labelmsg">${esc(labelMsg)}</div>` : ""}
+      <datalist id="catnames">${(data.names || []).map(n => `<option value="${esc(n)}">`).join("")}</datalist>
+      <table class="unk">${list.map((g, i) => `<tr>
+        <td class="r ${g.sign > 0 ? "in" : "out"}" style="width:96px">${g.sign > 0 ? "+" : "-"}${man(Math.abs(g.sum))}<span class="muted"> ${g.cur === "bound" ? "각인" : ""}</span></td>
+        <td style="width:46px" class="muted">${g.n}건</td>
+        <td><div style="font-weight:700">${esc(Object.keys(g.chars).join(", "))} <span class="muted">${esc(g.last.slice(5, 16))}</span></div></td>
+        <td style="width:210px"><input list="catnames" data-unk="${i}" value="${esc(unkVals[g.sigs?.[0]] || "")}" placeholder="무엇이었나요?"><button type="button" data-unksave="${i}">저장</button></td>
+      </tr>`).join("")}</table>${all.length > list.length
+        ? `<button type="button" class="more" data-unkmore>더보기 (${list.length} / ${all.length})</button>` : ""}</section>`;
+  }
+  async function saveLabel(i) {
+    const list = unkList();
+    const g = list[i], input = document.querySelector(`[data-unk="${i}"]`);
+    const name = input?.value.trim();
+    if (!g || !name) return;
+    try {
+      const res = await (await fetch("/api/cmd", {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({type: "kinaLabel", sigs: g.sigs, name})})).json();
+      if (res.ok) delete unkVals[g.sigs?.[0]];
+      if (!res.ok) labelMsg = "저장하지 못했어요";
+      else labelMsg = `'${res.cat}'(으)로 기억했어요. 다음부터 자동으로 분류돼요${res.fixed ? ` (지난 기타 ${res.fixed}건도 정리)` : ""}`;
+    } catch (e) { labelMsg = "저장하지 못했어요"; }
+    load();
+  }
+
+  // ---- 5. 내역 (연달아 같은 건 묶음 합계) ----
+  function rows() {
+    const list = data.rows.filter(r => curOk(r) && (!rowCat || r.cat === rowCat) && (!rowChar || r.char === rowChar) &&
+      (rowDir === "all" || (rowDir === "in" ? r.delta > 0 : r.delta < 0)));
+    // 사냥 묶음 줄(연달아 들어온 사냥 드랍 한 줄): "12-07 00:10~00:15 · 사냥 드랍 5분 (37회)"
+    const line = r => `<tr><td class="muted" style="white-space:nowrap">${r.time.slice(5, 16)}${r.end && r.end !== r.time.slice(11, 16) ? `~${r.end}` : ""}</td><td>${esc(r.char)}</td><td>${r.bad ? '<span class="tamper">⚠수정됨</span> ' : ""}${esc(r.cat)}${r.mins ? ` <span class="muted">${r.mins}분 · ${fmt(r.n || 1)}회</span>` : ""}</td>
+        <td class="r ${r.delta > 0 ? "in" : "out"}">${r.delta > 0 ? "+" : ""}${fmt(r.delta)}<span class="muted"> ${r.cur === "bound" ? "각인" : ""}</span></td>
+        <td class="muted">${esc(r.items.join(", "))}</td></tr>`;
+    const same = (a, b) => a.char === b.char && a.cat === b.cat && a.cur === b.cur && (a.delta > 0) === (b.delta > 0);
+    const groups = [];
+    list.slice(0, 400).forEach(r => {
+      const gr = groups[groups.length - 1];
+      if (gr && same(gr[0], r)) gr.push(r); else groups.push([r]);
+    });
+    const gid = gr => `${gr[0].t}|${gr[0].cat}|${gr[0].char}`;
+    const total = gr => {
+      const sum = gr.reduce((a, r) => a + r.delta, 0), r = gr[0], open = opened.has(gid(gr));
+      return `<tr class="sumrow" data-group="${esc(gid(gr))}" title="${open ? "눌러서 접기" : "눌러서 하나씩 보기"}"><td class="muted" style="white-space:nowrap" title="${r.time.slice(0, 10)}">${gr[gr.length - 1].time.slice(11, 16)}~${r.time.slice(11, 16)}</td><td>${esc(r.char)}</td>
+        <td><span class="tog">${open ? "▾" : "▸"}</span> ${esc(r.cat)} 합계 <span class="muted">${gr.length}건</span></td>
+        <td class="r ${sum > 0 ? "in" : "out"}">${sum > 0 ? "+" : ""}${fmt(sum)}<span class="muted"> ${r.cur === "bound" ? "각인" : ""}</span></td><td></td></tr>`;
+    };
+    return `${rowCat ? `<div class="filter">사용처: <b>${esc(rowCat)}</b>만 보는 중 <button type="button" data-clearcat>× 풀기</button></div>` : ""}
+      <table><tr><th style="width:84px">시각</th><th style="width:90px">캐릭터</th><th>사용처</th><th class="r" style="width:120px">금액</th><th>아이템</th></tr>
+      ${groups.map(gr => gr.length < 2 ? line(gr[0]) : total(gr) + (opened.has(gid(gr)) ? gr.map(line).join("").replaceAll("<tr>", '<tr class="sub">') : "")).join("")}</table>
+      ${list.length ? "" : '<div class="empty">기록이 없어요</div>'}`;
+  }
+
+  // 캐릭터 버튼: 마우스를 올리면 오른쪽 위에 x → 누르면 '한 번 더' → 이 캐릭터 키나 기록 전부 지움
+  let delArmed = null, delTimer = 0, delMsg = "";
+  const charSegs = () => `<span class="segs">${[["", "전체 캐릭터"], ...data.chars.map(c => [c.key, c.name])].map(([v, t]) =>
+    `<span class="cb"><button type="button" data-ch="${esc(v)}" class="${ch === v ? "on" : ""}">${delArmed === v && v ? "정말 지울까요? x 한 번 더" : esc(t)}</button>${v ?
+      `<i class="cx ${delArmed === v ? "armed" : ""}" data-delchar="${esc(v)}" title="이 캐릭터 기록 전부 지우기 (되돌릴 수 없음)">×</i>` : ""}</span>`).join("")}</span>`;
+  async function delChar(key) {
+    if (delArmed !== key) {
+      delArmed = key; clearTimeout(delTimer);
+      delTimer = setTimeout(() => { delArmed = null; render(); }, 5000);
+      return render();
+    }
+    delArmed = null; clearTimeout(delTimer);
+    try {
+      const res = await (await fetch("/api/cmd", {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({type: "deleteCharLedger", key})})).json();
+      delMsg = res.ok ? `${key.split("[")[0]} 기록 ${res.removed}줄을 지웠어요` : "지우지 못했어요";
+    } catch (e) { delMsg = "지우지 못했어요"; }
+    if (ch === key) ch = "";
+    selDay = null; rowCat = null; load();
+  }
+  // 오래된 기록 지우기: 7주 그래프보다 오래된 기록 → 세부만 지우기(하루 합계만 남김) / 전부 지우기. 두 번 눌러야 실행
+  let pruneOpen = false, pruneArmed = "", pruneTimer = 0, pruneMsg = "";
+  const pruneBox = () => {
+    const opt = (m, t) => `<button type="button" class="pb ${pruneArmed === m ? "armed" : ""}" data-prune="${m}">${pruneArmed === m ? "정말요? 한 번 더 누르세요" : t}</button>`;
+    return ` <span class="prune"><button type="button" class="pb" data-pruneopen>오래된 기록 지우기 ${pruneOpen ? "▴" : "▾"}</button>${pruneOpen
+      ? `${opt("detail", "1. 세부 항목만 지우기")}${opt("all", "2. 전체 기록 지우기")}<small class="muted">7주보다 오래된 기록 · 되돌릴 수 없음</small>` : ""}${pruneMsg ? `<small class="muted">${esc(pruneMsg)}</small>` : ""}</span>`;
+  };
+  async function prune(mode) {
+    if (pruneArmed !== mode) {
+      pruneArmed = mode; clearTimeout(pruneTimer);
+      pruneTimer = setTimeout(() => { pruneArmed = ""; render(); }, 5000);
+      return render();
+    }
+    pruneArmed = ""; clearTimeout(pruneTimer); pruneOpen = false;
+    try {
+      const res = await (await fetch("/api/cmd", {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({type: "pruneLedger", mode})})).json();
+      pruneMsg = !res.ok ? "지우지 못했어요" : !res.removed ? "지울 오래된 기록이 없어요"
+        : mode === "detail" ? `세부 기록 ${res.removed}줄을 지웠어요 (합계는 남김)` : `기록 ${res.removed}줄을 지웠어요`;
+    } catch (e) { pruneMsg = "지우지 못했어요"; }
+    load();
+  }
+  // 분류 기록 파일을 만든 뒤 보내는 방법 안내 (창 안 상자)
+  const DEV_MAIL = "Daevalog@gmail.com";
+  function sendGuide(file) {
+    const bg = document.createElement("div");
+    bg.className = "dlg-bg";
+    bg.innerHTML = `<div class="dlg"><h4>분류 기록을 저장했어요</h4>
+      <p>바탕화면에 저장된 이 파일을<br><b class="fn">📄 ${esc(file)}</b><br>아래 메일로 보내 주시면 다음 업데이트 때 반영할게요.</p>
+      <div class="mail"><b>${DEV_MAIL}</b><button type="button" data-copy>주소 복사</button></div>
+      <p class="muted">메일에 파일을 첨부해서 보내 주세요.<br>캐릭터 이름·키나 금액은 파일에 들어가지 않아요.</p>
+      <div class="btns"><button type="button" class="ok" data-ok>확인</button></div></div>`;
+    document.body.appendChild(bg);
+    bg.addEventListener("click", e => {
+      e.stopPropagation();
+      const cp = e.target.closest("[data-copy]");
+      if (cp) { navigator.clipboard?.writeText(DEV_MAIL).then(() => { cp.textContent = "복사했어요 ✓"; }).catch(() => {}); return; }
+      if (e.target === bg || e.target.closest("[data-ok]")) bg.remove();
+    });
+  }
+  const segs = (name, val, opts) => `<span class="segs">${opts.map(([v, t]) =>
+    `<button type="button" data-${name}="${esc(v)}" class="${val === v ? "on" : ""}">${t}</button>`).join("")}</span>`;
+  // 던전 수익: 던전별 판수·평균 시간·판당 보상·시간당 (시간 = 던전 안에서 깬 시간만)
+  function dungeonBox() {
+    const all = data.dungeons || [], list = all.filter(g => g.perHour > 0);
+    if (!list.length) return "";
+    const none = all.length - list.length;          // 클리어 보상 기록이 없는 던전 (퀘스트 던전 등)
+    // 성역은 주 1회라 시간당 비교가 의미 없음 → 시간당 대신 판당 합계, 일반 던전 아래에 따로
+    const sanc = list.filter(g => g.cat === "성역"), norm = list.filter(g => g.cat !== "성역");
+    const top = Math.max(1, ...norm.map(g => g.perHour));
+    const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+    const row = (g, last) => `<tr title="${esc(Object.entries(g.chars).map(([c, n]) => `${c} ${n}판`).join(", "))}">
+        <td>${esc(g.name)}${g.cat ? ` <small class="dim">${esc(g.cat)}</small>` : ""}</td>
+        <td class="r">${g.n}</td><td class="r">${mmss(g.sec / g.n)}</td>
+        <td class="r k">${g.kina ? man(g.kina / g.n) : "—"}</td><td class="r b">${g.bound ? man(g.bound / g.n) : "—"}</td>${last}</tr>`;
+    return `<section><h3>⚔ 던전 수익 <small>시간당 많이 버는 순 · 시간 = 던전 안에서 깬 시간만 (입장·이동 빠짐) · 클리어 보상 기준</small></h3>
+      <table class="dun"><tr><th>던전</th><th class="r">판</th><th class="r">평균</th><th class="r">판당 키나</th><th class="r">판당 각인</th><th>시간당</th></tr>
+      ${norm.map(g => row(g, `<td class="ph"><div class="phw"><span class="trk"><div class="bar in" style="width:${Math.max(2, g.perHour / top * 100)}%"></div></span><b>${man(g.perHour)}</b></div></td>`)).join("")}
+      ${sanc.length ? `<tr><th colspan="6" class="dim">성역</th></tr>` : ""}
+      ${sanc.map(g => row(g, `<td class="r"><b>판당 ${man((g.kina + g.bound) / g.n)}</b></td>`)).join("")}
+      </table>${none ? `<p class="note">클리어 보상 기록이 없는 던전 ${none}개는 뺐어요</p>` : ""}</section>`;
+  }
+  // 키나 기록 서명 검사: 파일을 손으로 고친 줄이 있을 때만 빨갛게 (스크린샷에 같이 찍히게 맨 위에)
+  function verifyBadge() {
+    const v = data.verify;
+    if (!v) return "";
+    if (v.dev) return `<div class="vbadge">개발용 빌드 — 서명 키 없이 직접 빌드한 프로그램이라 기록 검증을 할 수 없어요</div>`;
+    const pre = v.pre ? ` <span class="muted">· 서명 전 기록 ${fmt(v.pre)}줄</span>` : "";
+    const cut = v.tail && v.tail !== "ok";      // 장부 끝부분이 지워졌거나 끝 확인 파일이 없음·고쳐짐
+    if (cut && !v.bad) return `<div class="vbadge bad">⚠ 수정된 기록 감지 — 키나 기록 끝부분이 지워졌거나 바뀌었어요${pre}</div>`;
+    return v.bad
+      ? `<div class="vbadge bad">⚠ 수정된 기록 감지 — 키나 기록 ${fmt(v.bad)}줄이 프로그램이 쓴 내용과 달라요${cut ? " · 끝부분도 지워짐" : ""}${pre}</div>`
+      : "";                                     // 이상 없으면 아무 표시 없음 (고친 흔적이 있을 때만 경고)
+  }
+
+  function render() {
+    const el = document.querySelector("#body");
+    if (!data || data.error) { el.innerHTML = `<div class="err">${esc(data?.error || "불러오는 중…")}</div>`; return; }
+    document.querySelector("#range").textContent = `${data.start.slice(5)} ~ ${data.end.slice(5)}${week === 0 ? " (이번 주)" : ""}`;
+    document.querySelector("#curseg").innerHTML = segs("cur", cur, CURS);
+    const scroll = el.scrollTop;
+    el.innerHTML = `
+      ${data.chars.length ? `<div class="chars">${charSegs()}${delMsg ? `<span class="muted">${esc(delMsg)}</span>` : ""}</div>` : ""}
+      <div class="sum">${stat("kina")}${stat("bound")}${stat("all")}</div>
+      <section><h3>${segs("chartmode", chartMode, [["day", "요일별"], ["week", "주간별"]])}${pruneBox()} <span class="legend">
+        <span><i style="background:linear-gradient(#5b9dff,#2f6fe0)"></i>수입 키나</span><span><i style="background:linear-gradient(#9fd8ff,#5fb4f0)"></i>수입 각인</span>
+        <span><i style="background:linear-gradient(#ff6b6b,#d63a3a)"></i>지출 키나</span><span><i style="background:linear-gradient(#ffaaaa,#f07a7a)"></i>지출 각인</span><span>단위 만</span></span></h3>${chart()}</section>
+      ${trendBox()}
+      ${dungeonBox()}
+      <div class="grid2">
+        <section><h3>이번 주 지출처 전체 <small>${NAME[cur]}</small></h3>${catTable(-1)}</section>
+        <section><h3>이번 주 수입처 전체 <small>${NAME[cur]}</small></h3>${catTable(1)}</section></div>
+      ${unknownBox()}
+      <section><h3><button type="button" class="fold" data-rowsopen>${rowsOpen || rowCat ? "▾" : "▸"} 내역</button>${rowsOpen || rowCat ? ` <span class="rowf">${!ch && data.chars.length > 1 ? segs("rowchar", rowChar, [["", "전체 캐릭터"], ...data.chars.map(c => [c.name, esc(c.name)])]) : ""}${segs("rowdir", rowDir, [["all", "전체"], ["in", "수입"], ["out", "지출"]])}</span>` : ""}</h3>${rowsOpen || rowCat ? rows() : ""}</section>
+      ${verifyBadge()}
+      <p class="note">주간은 수요일 05:00(한국 시간)부터 · 위 오른쪽 버튼(전체/키나/각인 키나)이 사용처·내역에 같이 적용돼요 · "기타"는 아직 분류하지 못한 기록이에요 (위 "기타 이름 붙이기"에서 이름을 붙이면 다음부터 자동 분류)</p>`;
+    el.scrollTop = scroll;
+    try { fitMin(); } catch (e) {}
+  }
+  document.addEventListener("click", e => {
+    const grp = e.target.closest("[data-group]");
+    if (grp) { const k = grp.dataset.group; opened.has(k) ? opened.delete(k) : opened.add(k); render(); return; }
+    const day = e.target.closest("[data-day]");
+    if (day) { selDay = Number(day.dataset.day); render(); return; }
+    if (e.target.closest("[data-rowsopen]")) { rowsOpen = !(rowsOpen || rowCat); if (!rowsOpen) rowCat = null; render(); return; }
+    if (e.target.closest("[data-kexport]")) {
+      fetch("/api/cmd", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({type: "kinaExport"})})
+        .then(r => r.json()).then(res => { if (res.ok) sendGuide(res.name); else { labelMsg = "저장하지 못했어요"; render(); } })
+        .catch(() => { labelMsg = "저장하지 못했어요"; render(); });
+      return;
+    }
+    if (e.target.closest("[data-unkmore]")) { unkShow += 10; render(); return; }
+    if (e.target.closest("[data-pruneopen]")) { pruneOpen = !pruneOpen; pruneArmed = ""; pruneMsg = ""; render(); return; }
+    const pr = e.target.closest("[data-prune]");
+    if (pr) { prune(pr.dataset.prune); return; }
+    const dx = e.target.closest("[data-delchar]");
+    if (dx) { delChar(dx.dataset.delchar); return; }
+    const tc = e.target.closest("[data-topcat]");
+    if (tc) { rowCat = rowCat === tc.dataset.topcat ? null : tc.dataset.topcat; render(); return; }
+    const t = e.target.closest("button");
+    if (!t) return;
+    if (t.matches("[data-close]")) { api() ? api().close() : window.close(); return; }
+    if (t.matches("[data-today]")) { selDay = null; render(); return; }
+    if (t.dataset.unksave) { saveLabel(Number(t.dataset.unksave)); return; }
+    if (t.matches("[data-clearcat]")) { rowCat = null; render(); return; }
+    if ("ch" in t.dataset) { ch = t.dataset.ch; rowChar = ""; selDay = null; rowCat = null; opened.clear(); load(); return; }
+    if (t.dataset.week) { week = Math.min(0, week + Number(t.dataset.week)); selDay = null; rowCat = null; load(); return; }
+    if (t.dataset.cur) cur = t.dataset.cur;
+    if (t.dataset.rowdir) rowDir = t.dataset.rowdir;
+    if (t.dataset.chartmode) chartMode = t.dataset.chartmode;
+    if ("rowchar" in t.dataset) rowChar = t.dataset.rowchar;
+    render();
+  });
+  // 창 끌기 (머리줄) / 크기 조절 (오른쪽·아래 끝)
+  let drag = null, frame = 0;
+  // 맨 위 줄 글씨가 줄바뀜 없이 다 들어가는 너비보다 창이 작아지지 않게
+  const minW = () => {
+    const hd = document.querySelector("header");
+    const nat = el => el.classList.contains("nav")      // 가운데 칸은 늘어나 있으니 안의 내용 폭으로
+      ? [...el.children].reduce((t, c) => t + c.offsetWidth, 0) + 8 * (el.children.length - 1) + 40 : el.offsetWidth;
+    return Math.ceil([...hd.children].reduce((t, el) => t + nat(el), 0) + 12 * (hd.children.length - 1) + 24 + 2);
+  };
+  const fitMin = () => { if (api() && !drag && window.innerWidth < minW()) api().resize(minW(), window.innerHeight); };
+  document.addEventListener("mousedown", e => {
+    if (e.button !== 0) return;
+    const grip = e.target.closest("[data-grip]");
+    if (grip) {
+      e.preventDefault();
+      drag = {mode: grip.dataset.grip, sx: e.screenX, sy: e.screenY, w: window.innerWidth, h: window.innerHeight};
+      return;
+    }
+    if (!e.target.closest("[data-handle]") || e.target.closest("button")) return;
+    e.preventDefault(); drag = {mode: "move", ox: e.clientX, oy: e.clientY};
+  });
+  document.addEventListener("mousemove", e => {
+    if (!drag || frame || !api()) return;
+    const sx = e.screenX, sy = e.screenY;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (!drag) return;
+      if (drag.mode === "move") return api().move(sx - drag.ox, sy - drag.oy);
+      const w = Math.max(minW(), drag.mode === "b" ? drag.w : drag.w + (sx - drag.sx));
+      const h = drag.mode === "r" ? drag.h : drag.h + (sy - drag.sy);
+      api().resize(w, h);
+    });
+  });
+  document.addEventListener("mouseup", () => { drag = null; });
+  document.addEventListener("input", e => {          // 기타 이름 쓰던 것 기억 (더보기·새로고침으로 다시 그려도)
+    const i = e.target.dataset?.unk;
+    if (i == null) return;
+    const g = unkList()[Number(i)];
+    if (g?.sigs?.[0]) unkVals[g.sigs[0]] = e.target.value;
+  });
+  load();
+  // 30초마다 새로고침 — 단, 기타 이름을 쓰는 중이면 지워지지 않게 건너뜀
+  const typing = () => [...document.querySelectorAll("input[data-unk]")].some(i => i === document.activeElement || i.value.trim());
+  setInterval(() => { if (week === 0 && !typing()) load(); }, 30000);
+  document.addEventListener("keydown", e => {
+    const i = e.target.closest?.("input[data-unk]");
+    if (i && e.key === "Enter") saveLabel(Number(i.dataset.unk));
+  });
+})();
+</script>
+</body>
+</html>
