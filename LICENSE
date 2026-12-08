@@ -1,0 +1,47 @@
+DAEVA LOG 소스 열람 라이선스 (Source-Available, View Only)
+
+Copyright (c) 2026 DAEVA LOG 제작자. All rights reserved.
+
+이 저장소의 소스 코드와 파일(이하 "소프트웨어")은 프로그램이 무엇을 하는지
+누구나 직접 확인할 수 있도록 공개한 것입니다. 오픈 소스 라이선스가 아닙니다.
+
+허용하는 것
+1. 소프트웨어를 열람하고 읽는 것.
+2. 동작을 확인하기 위해 자신의 PC에서 개인적으로 빌드하고 실행해 보는 것.
+   (단, 빌드한 결과물을 남에게 배포하는 것은 허용하지 않습니다.)
+3. GitHub 서비스 약관이 허용하는 범위에서 GitHub 안에서 포크(fork)하는 것.
+   포크한 저장소에도 이 라이선스가 그대로 적용됩니다.
+
+허용하지 않는 것 (제작자의 서면 허락 없이)
+1. 소프트웨어의 전부 또는 일부를 복사·수정해서 배포하거나 공개하는 것.
+2. 소프트웨어 또는 이를 고친 것으로 만든 실행 파일(exe 등)을 배포하는 것.
+3. 소프트웨어를 판매하거나, 상업적으로 이용하거나, 다른 프로그램에 넣는 것.
+4. 소프트웨어를 고친 것을 "DAEVA LOG" 또는 공식 버전인 것처럼 알리는 것.
+
+보증 없음
+소프트웨어는 "있는 그대로" 제공되며, 어떤 종류의 보증도 하지 않습니다.
+제작자는 소프트웨어 사용으로 생긴 어떤 손해에도 책임지지 않습니다.
+
+위 범위를 넘는 사용을 원하면 제작자에게 먼저 문의해 주세요.
+
+---
+
+DAEVA LOG Source-Available License (View Only)
+
+Copyright (c) 2026 DAEVA LOG author. All rights reserved.
+
+The source is published only so that anyone can inspect what the program does.
+This is NOT an open-source license.
+
+You MAY view and read the source, build and run it privately on your own
+computer to verify its behavior, and fork it on GitHub as permitted by the
+GitHub Terms of Service (forks remain under this license).
+
+You MAY NOT, without prior written permission: copy, modify, publish or
+redistribute the software or any part of it; distribute binaries built from it
+or from modified versions; sell or use it commercially or include it in other
+software; or present a modified version as "DAEVA LOG" or as official.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. IN NO EVENT
+SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING
+FROM THE USE OF THE SOFTWARE.

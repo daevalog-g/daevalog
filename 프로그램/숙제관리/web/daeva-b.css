@@ -1,0 +1,40 @@
+/* 데바로그 디자인 B (깔끔한 대시보드) — 결산·주간·설정 창 공통. 각 화면 <style> 뒤에 불러옴 */
+:root{--bg:#0f1115;--panel:#0f1115;--card:#181b21;--card2:#1e2a40;--line:#262b33;--sub:#9aa3b2;--dim:#6b7380;--teal:#3b82f6}
+html,body{background:#0f1115;color:#e6eaf0}
+*{text-shadow:none}
+
+/* 창 틀·머리 */
+.win,.card{background:#0f1115;border:1px solid #262b33;border-radius:14px}
+header{background:#181b21;border-bottom:1px solid #262b33}
+
+/* 버튼 */
+button,button.b{background:#22262e;border:0;border-radius:9px;color:#dfe6f0}
+button:hover,button.b:hover{background:#2c313b}
+.x,header button{background:none}
+.segs{background:#181b21;border:0}
+.segs button.on{background:#3b82f6;color:#fff}
+
+/* 입력 */
+input,select{background:#15181d;border:1px solid #2a2f38;border-radius:8px}
+
+/* 결산 */
+section,.stat{background:#181b21;border-radius:14px}
+.sum{background:none}
+.stat b,.stat strong{font-weight:800}
+.cats tr:hover td{background:#22262e}
+.cats tr.on td{background:#1e2a40}
+td,th{border-bottom-color:#22262e}
+th{background:#181b21}
+tr.sumrow td{background:#1e2a40;border-bottom-color:#2a3550}
+tr.sumrow:hover td{background:#24324d}
+tr.sub td{background:#15181d}
+.unk td{border-bottom-color:#22262e}
+
+/* 주간 */
+td{background:#181b21}
+.cats td{background:none}
+td.cell:hover{background:#22262e}
+tr.server td{background:#1a2230}
+form{border-top-color:#22262e}
+
+/* 설정 */
