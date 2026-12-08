@@ -1,0 +1,28 @@
+# 비공개 키 (공식 빌드에만 씀 — 절대 올리지 않음)
+프로그램/daevalog_keys.py
+daevalog_keys.py
+
+# 실행하면 생기는 개인 기록·설정 (캐릭터 이름, 숙제, 키나 장부 등)
+데이터/*
+!데이터/kina_rules.json
+!데이터/item_names.json
+!데이터/dungeon_names.json
+!데이터/숙제관리/
+데이터/숙제관리/*
+!데이터/숙제관리/game_data.json
+기록/
+백업/
+*.jsonl
+*.dat
+*.log
+*.tmp
+webview_data/
+edge_profile/
+
+# 빌드 결과
+build/
+dist/
+*.spec
+*.exe
+__pycache__/
+*.pyc
