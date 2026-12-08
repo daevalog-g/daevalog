@@ -1,0 +1,198 @@
+{
+ "_설명": "숙제관리가 쓰는 게임 값. 고치면 몇 초 안에 반영돼요. 새로 발견한 패스·오드 에너지는 프로그램이 자동으로 추가해요 (auto: true).",
+ "devapass": [
+  {
+   "id": 10051,
+   "name": "빛의 유산",
+   "cap": 50000,
+   "end": "2027-03-03 05:00"
+  },
+  {
+   "id": 10053,
+   "name": "운명의 수신을 찾아",
+   "cap": 15000,
+   "end": "2026-12-02 05:00"
+  },
+  {
+   "id": 10054,
+   "name": "검은 달의 축복",
+   "cap": 10000,
+   "end": "2026-12-09 05:00"
+  },
+  {
+   "id": 10055,
+   "name": "검은 달의 은총",
+   "cap": 10000,
+   "end": "2026-12-09 05:00"
+  },
+  {
+   "name": "15000",
+   "cap": null,
+   "end": "",
+   "id": 15000,
+   "auto": true,
+   "found": "2026-12-08 21:08"
+  },
+  {
+   "name": "10056",
+   "cap": null,
+   "end": "",
+   "id": 10056,
+   "auto": true,
+   "found": "2026-12-09 10:09"
+  }
+ ],
+ "season_points": {
+  "currency": 210000500,
+  "max": 11000,
+  "name": "시즌미션 점수"
+ },
+ "ode_energy": [
+  {
+   "id": 562000220,
+   "name": "오드 에너지 (각인)",
+   "amount": 40,
+   "note": "가방, 구매·물질 변환"
+  },
+  {
+   "id": 562000221,
+   "name": "작은 오드 에너지 (각인)",
+   "amount": 10,
+   "note": "가방, 우편 — 툴팁 확인 (기간제, 예: 2026-12-23 05:00 만료)"
+  },
+  {
+   "id": 562000223,
+   "name": "보은의 작은 오드 에너지 (각인)",
+   "amount": 10,
+   "note": "창고 가능, 툴팁 확인"
+  },
+  {
+   "id": 562000224,
+   "name": "오드 에너지 (각인)",
+   "amount": 40,
+   "note": "창고 가능, 툴팁 확인"
+  },
+  {
+   "name": "미지의 틈새 도전권 (오드 아님)",
+   "amount": 0,
+   "not_ode": true,
+   "note": "2026-12-07 상점 구매 기록(21개 = 주간 최대)으로 확인: 미지의 틈새 도전권",
+   "id": 562000208,
+   "found": "2026-12-01 11:54"
+  },
+  {
+   "name": "미지의 틈새 즉시 완료권 또는 각성전 충전권 (오드 아님)",
+   "amount": 0,
+   "not_ode": true,
+   "note": "사용자: 오드 에너지가 아니라 틈새 즉시 완료권/각성전 충전권 중 하나 (어느 쪽인지 툴팁 확인 필요)",
+   "id": 562000205,
+   "found": "2026-12-01 11:54"
+  },
+  {
+   "name": "오드 에너지 562000225 (확인 필요)",
+   "amount": 0,
+   "note": "툴팁에서 충전량 확인해서 amount 에 입력",
+   "id": 562000225,
+   "auto": true,
+   "found": "2026-12-02 23:06"
+  }
+ ],
+ "shop_items": [
+  {
+   "id": 532760001,
+   "name": "부활의 정령석"
+  },
+  {
+   "id": 562000208,
+   "name": "미지의 틈새 도전권"
+  },
+  {
+   "id": 632700019,
+   "name": "즉시 완료권: 미지의 틈새"
+  },
+  {
+   "id": 632700020,
+   "name": "즉시 완료권: 악몽"
+  },
+  {
+   "id": 632700021,
+   "name": "즉시 완료권: 각성전"
+  }
+ ],
+ "weekly": [
+  {
+   "id": "ode_conv",
+   "name": "오드 에너지 물질 변환",
+   "max": 4,
+   "scope": "char",
+   "auto": "conv"
+  },
+  {
+   "id": "ode_buy",
+   "name": "오드 에너지 구매 (캐릭터)",
+   "max": 4,
+   "scope": "char",
+   "auto": "buy"
+  },
+  {
+   "id": "ode_buy_server",
+   "name": "오드 에너지 구매 (서버)",
+   "max": 16,
+   "scope": "server",
+   "auto": "buy_server"
+  },
+  {
+   "id": "ode_conv_server",
+   "name": "오드 에너지 물질 변환 (서버)",
+   "max": 16,
+   "scope": "server",
+   "auto": "conv_server"
+  },
+  {
+   "id": "revive_buy",
+   "name": "부활의 정령석 구매",
+   "max": 7,
+   "scope": "char",
+   "auto": "item:532760001"
+  },
+  {
+   "id": "rift_ticket",
+   "name": "일던 티켓",
+   "max": 21,
+   "scope": "server",
+   "auto": "item:562000208"
+  },
+  {
+   "id": "rift_instant",
+   "name": "일던 즉완",
+   "max": 21,
+   "scope": "server",
+   "auto": "item:632700019"
+  },
+  {
+   "id": "nightmare_instant",
+   "name": "악몽 즉완",
+   "max": 14,
+   "scope": "server",
+   "auto": "item:632700020"
+  },
+  {
+   "id": "awakening_instant",
+   "name": "각성 즉완",
+   "max": 8,
+   "scope": "server",
+   "auto": "item:632700021"
+  }
+ ],
+ "weekly_homework": [
+  "rudra",
+  "erosionPurification",
+  "muspelChalice",
+  "lament",
+  "awakeningBattle",
+  "erakus"
+ ],
+ "weekly_homework_added": [
+  "erakus"
+ ]
+}

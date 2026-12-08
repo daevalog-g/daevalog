@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>데바로그 주간</title>
+<link rel="stylesheet" href="daeva.css">
+<script src="ask.js"></script>
+<style>
+  html,body{margin:0;background:#0b1419;color:#dfeef3;font-family:"맑은 고딕",sans-serif;font-size:13px;overflow:hidden}
+  .card{border:1px solid #2c4a57;border-radius:10px;height:100vh;box-sizing:border-box;display:flex;flex-direction:column;background:#0f1a22}
+  header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#14242d;border-bottom:1px solid #2c4a57;
+    border-radius:10px 10px 0 0;cursor:move;user-select:none;gap:10px}
+  header strong{font-size:14px}
+  header span{color:#9fb6bf;font-size:12px}
+  button{background:#24343d;border:1px solid #3c5966;color:#dfeef3;border-radius:6px;padding:3px 10px;cursor:pointer;font:inherit}
+  button:hover{background:#2e4550}
+  .x{background:none;border:0;color:#9fb6bf;font-size:18px;padding:0 4px}
+  main{padding:10px 14px 12px;overflow:auto;flex:1}
+  /* 표가 절대 안 움직이게: 칸 너비·줄 높이 고정 (완료 ✓·지우기 × 가 생겨도 그대로) */
+  table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0 4px;font-variant-numeric:tabular-nums}
+  th.name{width:150px}
+  th .nm{cursor:text;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+  th .nm:hover{color:#dfeef3;text-decoration:underline dotted}
+  tr.head th{height:40px}
+  tr.gap td{height:18px;padding:0;background:none}   /* 캐릭터 표와 서버 공용 사이 빈 줄 (칸 크기는 그대로) */
+  th{position:relative;color:#8aa3ad;font-size:11px;font-weight:normal;padding:2px 16px;text-align:center;vertical-align:bottom}
+  th.name{text-align:left;padding-left:6px}
+  /* 지우기 ×: 칸 오른쪽 위 구석에 겹쳐 띄움 → 마우스를 올려도 글자 줄이 안 밀림 */
+  th .del{position:absolute;top:0;right:2px;width:14px;height:14px;line-height:13px;border-radius:50%;
+    color:#ff7b72;font-size:12px;text-align:center;cursor:pointer;opacity:0;transition:opacity .12s}
+  th:hover .del{opacity:.7}
+  th .del:hover{opacity:1;background:#3a1d22}
+  td{height:30px;padding:0 6px;line-height:30px;background:#132530;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+  td:first-child{border-radius:8px 0 0 8px;text-align:left;font-weight:700;white-space:nowrap}
+  td:last-child{border-radius:0 8px 8px 0}
+  td.cell{cursor:pointer;user-select:none;color:#cfe3ea}
+  td.cell:hover{background:#1a3340}
+  td.cell.done{color:#7ee787}
+  td.cell.done::after{content:"✓";display:inline-block;width:1em;margin-left:3px;line-height:1;font-size:12px;vertical-align:0}
+  td.cell.zero{color:#8aa3ad}
+  td.cell.exp{cursor:default}
+  td.cell:not(.done)::after{content:"";display:inline-block;width:1em;margin-left:3px}   /* ✓ 자리를 미리 비워 둠 → 완료돼도 글자가 안 움직임 */
+  tr.server td{background:#1a2a20}
+  .job{color:#8aa3ad;font-weight:normal;font-size:11px;margin-left:4px}
+  .auto{color:#35d6d0;font-size:10px;display:block}
+  form{display:flex;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid #1d3540;flex-wrap:wrap}
+  input,select{background:#0b1922;border:1px solid #304650;color:#dfeef3;border-radius:6px;padding:4px 6px;font:inherit}
+  input[name=name]{flex:1;min-width:140px}
+  input[name=max]{width:56px}
+  .muted{color:#6f8a95;font-size:11px;margin-top:6px}
+  .card{position:relative}
+  /* 크기 조절: 오른쪽 끝·아래 끝·오른쪽 아래 모서리를 잡고 끌기 */
+  .grip{position:absolute;z-index:5}
+  .grip.r{top:40px;right:0;width:6px;bottom:14px;cursor:ew-resize}
+  .grip.b{left:0;right:14px;bottom:0;height:6px;cursor:ns-resize}
+  .grip.rb{right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;
+    background:linear-gradient(135deg,transparent 55%,#3c5966 55%,#3c5966 62%,transparent 62%,transparent 72%,#3c5966 72%,#3c5966 79%,transparent 79%);border-radius:0 0 10px 0}
+  /* 리셋 전 (화요일 저녁~수요일 05:00): 못 채운 칸 빨갛게 */
+  td.cell.left{background:#3a1518;color:#ffb8b8;box-shadow:inset 0 0 0 1px #ff4d4d}
+  td.cell.left:hover{background:#4a1b1f}
+  #alert{display:none;margin:0 0 6px;padding:5px 10px;border-radius:6px;background:#3a1010;border:1px solid #ff4d4d;color:#ffd6d6;font-size:12px}
+  #alert b{color:#fff}
+  #notes .note{margin:6px 2px 0;padding:5px 8px;border-radius:6px;background:#2a2412;color:#f2cc60;font-size:11.5px}
+</style>
+<link rel="stylesheet" href="daeva-b.css">
+</head>
+<body>
+<div class="card">
+  <header data-handle>
+    <strong>주간 체크</strong>
+    <span id="week">불러오는 중…</span>
+    <button type="button" class="x" data-close title="닫기">×</button>
+  </header>
+  <main>
+    <div id="alert"></div>
+    <table id="grid"></table>
+    <div id="notes"></div>
+    <form id="add">
+      <input name="name" placeholder="새 항목 (예: 부활의 정령석 구매)" maxlength="30" required>
+      <input name="max" type="number" min="1" max="999" value="1" title="주간 최대 횟수">
+      <select name="scope"><option value="char">캐릭터마다</option><option value="server">서버 공용</option></select>
+      <button type="submit">추가</button>
+      <button type="button" data-restore title="지운 기본 항목 다시 보이기">기본 항목 복원</button>
+    </form>
+    <div class="muted">칸 클릭 = +1, 오른쪽 클릭 = −1, 항목 이름 더블클릭 = 이름 바꾸기. <b style="color:#35d6d0">자동</b> 항목은 게임을 하면 저절로 세지고, 클릭하면 보정돼요. 매주 수요일 05:00 초기화.</div>
+  </main>
+  <div class="grip r" data-grip="r"></div><div class="grip b" data-grip="b"></div><div class="grip rb" data-grip="rb"></div>
+</div>
+<script>
+(() => {
+  const api = () => window.pywebview?.api;
+  const post = cmd => fetch("/api/cmd", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(cmd)}).catch(() => {});
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+  let data = null;
+
+  async function load() {
+    try { data = await (await fetch("/api/weekly", {cache: "no-store"})).json(); } catch { return; }
+    document.querySelector("#week").textContent = data.week;
+    const charItems = data.items.filter(i => i.scope === "char");
+    const serverItems = data.items.filter(i => i.scope === "server");
+    const head = items => items.map(i => `<th><span class="nm" data-rename="${esc(i.id)}" title="${i.full ? esc(i.full) + '&#10;' : ""}더블클릭해서 이름 바꾸기">${esc(i.name)}</span>${i.auto ? '<span class="auto">자동</span>' : ""}<span class="del" data-del="${esc(i.id)}" title="항목 지우기">×</span></th>`).join("");
+    const man = n => { const x = n / 10000; return (Number.isInteger(x) ? x : x.toFixed(1)).toString(); };
+    const ra = data.resetAlert || {};
+    let leftCount = 0;
+    const left = (v, max) => {      // 리셋 전이면 못 채운 칸 = 빨강
+      if (!ra.active || v >= max) return "";
+      leftCount++;
+      return " left";
+    };
+    const cell = (key, it, v) => {
+      if (it.kind === "exp") {      // 데바패스 주간 경험치: 클릭 안 됨, "4.2/5만" 처럼 짧게
+        if (v === null || v === undefined) return `<td class="cell exp zero" title="이 캐릭터로 접속하면 채워져요">—</td>`;
+        if (it.capUnknown) return `<td class="cell exp" title="주간 제한을 아직 몰라요 (항목 이름 더블클릭으로 입력)">${man(v)}만</td>`;
+        const cls = (v >= it.max ? "done" : v === 0 ? "zero" : "") + left(v, it.max);
+        const txt = it.fmt === "num" ? `${v.toLocaleString()}/${man(it.max)}만` : `${man(v)}/${man(it.max)}만`;
+        return `<td class="cell exp ${cls}" title="${v.toLocaleString()} / ${it.max.toLocaleString()}">${txt}</td>`;
+      }
+      const cls = (v >= it.max ? "done" : v === 0 ? "zero" : "") + left(v, it.max);
+      return `<td class="cell ${cls}" data-key="${esc(key)}" data-id="${esc(it.id)}">${v}/${it.max}</td>`;
+    };
+    let html = "";
+    if (charItems.length) {
+      html += `<tr class="head"><th class="name">캐릭터</th>${head(charItems)}</tr>`;
+      for (const c of data.chars) {
+        html += `<tr><td>${esc(c.name)}<span class="job">${esc(c.job || "")}</span></td>` +
+          charItems.map(it => cell(c.key, it, (it.kind === "exp" ? data.values[c.key]?.[it.id] : (data.values[c.key]?.[it.id] ?? 0)))).join("") + "</tr>";
+      }
+    }
+    if (serverItems.length) {
+      if (charItems.length) html += `<tr class="gap"><td colspan="${Math.max(charItems.length, serverItems.length) + 1}"></td></tr>`;
+      html += `<tr class="head"><th class="name">서버 공용</th>${head(serverItems)}</tr>`;
+      html += `<tr class="server"><td>${esc(data.server_name || "서버")}</td>` +
+        serverItems.map(it => cell("server", it, data.server[it.id] ?? 0)).join("") + "</tr>";
+    }
+    document.querySelector("#grid").innerHTML = html || '<tr><td>항목이 없어요. 아래에서 추가하세요.</td></tr>';
+    const box = document.querySelector("#alert");
+    if (ra.active) {
+      const mins = Math.max(0, Math.floor((ra.resetAt - Date.now()) / 60000));
+      const until = (mins >= 60 ? `${Math.floor(mins / 60)}시간 ` : "") + `${mins % 60}분`;
+      box.innerHTML = leftCount
+        ? `⚠ <b>초기화까지 ${until}</b> · 못 채운 칸 ${leftCount}개 (빨간 칸)`
+        : `✓ <b>초기화까지 ${until}</b> · 이번 주 다 채웠어요`;
+      box.style.display = "block";
+    } else box.style.display = "none";
+    document.querySelector("#notes").innerHTML = (data.notes || []).map(n => `<div class="note">⚠ ${esc(n)}</div>`).join("");
+  }
+
+  document.addEventListener("click", async e => {
+    const c = e.target.closest("td.cell:not(.exp)");
+    if (c) { await post({type: "weeklyMark", key: c.dataset.key, id: c.dataset.id, delta: 1}); return load(); }
+    const del = e.target.closest("[data-del]");
+    if (del && await ask({title: "항목 지우기", msg: `'${esc(del.closest("th")?.querySelector(".nm")?.textContent || "")}' 항목을 지울까요?<br><small>기본 항목은 '기본 항목 복원'으로 다시 살릴 수 있어요</small>`, ok: "지우기", danger: true})) { await post({type: "weeklyDel", id: del.dataset.del}); return load(); }
+    if (e.target.closest("[data-restore]")) { await post({type: "weeklyRestore"}); return load(); }
+    if (e.target.closest("[data-close]")) { if (api()) api().close(); else window.close(); }
+  });
+  // 창 안에 뜨는 입력·확인 상자 (윈도우 기본 팝업 대신) → 값 목록 / 확인 = true / 취소 = null
+  document.addEventListener("dblclick", async e => {      // 항목 이름 더블클릭 → 이름 바꾸기 (빈칸 = 원래 이름)
+    const nm = e.target.closest("[data-rename]");
+    if (!nm) return;
+    const pass = data?.items.find(i => i.id === nm.dataset.rename && i.pass);
+    if (pass) {                       // 데바패스: 이름 + 주간 경험치 제한 → game_data.json
+      const r = await ask({title: `${pass.name} 설정`, fields: [
+        {label: "패스 이름", hint: "'패스'는 빼고", value: (pass.full || pass.name).replace(/^패스 /, "")},
+        {label: "주간 경험치 제한", hint: "숫자 · 모르면 비워 두기", value: pass.capUnknown ? "" : String(pass.max), num: true}]});
+      if (!r) return;
+      const [name, cap] = r;
+      await post({type: "weeklyPass", pass: pass.pass, name, cap: cap.trim() === "" ? 0 : Number(cap.replace(/[^0-9]/g, ""))});
+      return load();
+    }
+    const r = await ask({title: "이름 바꾸기", fields: [{label: "새 이름", hint: "비우면 원래 이름으로", value: nm.textContent}]});
+    if (!r) return;
+    const name = r[0];
+    await post({type: "weeklyRename", id: nm.dataset.rename, name});
+    load();
+  });
+  document.addEventListener("contextmenu", async e => {
+    const c = e.target.closest("td.cell:not(.exp)");
+    if (!c) return;
+    e.preventDefault();
+    await post({type: "weeklyMark", key: c.dataset.key, id: c.dataset.id, delta: -1});
+    load();
+  });
+  document.querySelector("#add").addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    await post({type: "weeklyAdd", name: f.get("name"), max: Number(f.get("max")), scope: f.get("scope")});
+    e.target.reset();
+    load();
+  });
+
+  // 창 끌기 (머리줄) / 크기 조절 (오른쪽·아래 끝)
+  let drag = null, frame = 0;
+  document.addEventListener("mousedown", e => {
+    if (e.button !== 0) return;
+    const grip = e.target.closest("[data-grip]");
+    if (grip) {
+      e.preventDefault();
+      drag = {mode: grip.dataset.grip, sx: e.screenX, sy: e.screenY, w: window.innerWidth, h: window.innerHeight};
+      return;
+    }
+    if (!e.target.closest("[data-handle]") || e.target.closest("button")) return;
+    e.preventDefault(); drag = {mode: "move", ox: e.clientX, oy: e.clientY};
+  });
+  document.addEventListener("mousemove", e => {
+    if (!drag || frame || !api()) return;
+    const sx = e.screenX, sy = e.screenY;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (!drag) return;
+      if (drag.mode === "move") return api().move(sx - drag.ox, sy - drag.oy);
+      const w = drag.mode === "b" ? drag.w : drag.w + (sx - drag.sx);
+      const h = drag.mode === "r" ? drag.h : drag.h + (sy - drag.sy);
+      api().resize(w, h);
+    });
+  });
+  document.addEventListener("mouseup", () => { drag = null; });
+  load();
+  setInterval(load, 5000);
+})();
+</script>
+</body>
+</html>
