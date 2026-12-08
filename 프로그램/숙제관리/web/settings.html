@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>데바로그 설정</title>
+<link rel="stylesheet" href="daeva.css">
+<script src="ask.js"></script>
+<style>
+  html,body{margin:0;background:#0f1115;color:#e6eaf0;font-size:13px;overflow:hidden}
+  .win{position:relative;height:100vh;display:flex;flex-direction:column;background:#0f1115;border:1px solid #262b33;border-radius:14px;overflow:hidden}
+  header{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;background:#181b21;border-bottom:1px solid #262b33;cursor:move;user-select:none}
+  header strong{font-size:14px;font-weight:800;letter-spacing:.03em}
+  .tabs{display:flex;gap:3px;background:#0f1115;padding:3px;border-radius:11px;margin-left:auto;cursor:default}
+  .tabs button{background:none;border:0;border-radius:8px;padding:5px 13px;color:#9aa3b2;font-weight:700;cursor:pointer}
+  .tabs button:hover{background:#22262e;color:#e6eaf0}
+  .tabs button.on{background:var(--acc,#3b82f6);color:#fff}
+  .x{background:none;border:0;color:#9aa3b2;font-size:18px;cursor:pointer;padding:0 4px;margin-left:4px}
+  .x:hover{color:#fff}
+  main{flex:1;overflow:auto;padding:10px 12px 14px;display:flex;flex-direction:column;gap:10px}
+  main::-webkit-scrollbar{width:8px}main::-webkit-scrollbar-thumb{background:#2c313b;border-radius:4px}
+
+  /* 묶음 카드 */
+  .grp{background:#181b21;border-radius:14px;padding:4px 14px}
+  .grp h3{margin:10px 0 4px;font-size:12px;color:#9aa3b2;font-weight:700;letter-spacing:.02em}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;border-top:1px solid #22262e}
+  .grp h3+.row{border-top:0}
+  .row .t{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .row .t small{color:#6b7380;font-size:11px}
+  .ctl{display:flex;align-items:center;gap:6px;flex:none}
+
+  /* 스위치 */
+  .sw{position:relative;width:40px;height:22px;flex:none}
+  .sw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:1}
+  .sw i{position:absolute;inset:0;background:#2c313b;border-radius:11px;transition:.15s}
+  .sw i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#c9d1dc;transition:.15s}
+  .sw input:checked+i{background:var(--acc,#3b82f6)}
+  .sw input:checked+i::after{left:21px;background:#fff}
+
+  /* 버튼·입력 */
+  .b{background:#22262e;border:0;border-radius:8px;color:#dfe6f0;padding:6px 11px;cursor:pointer;font-weight:700}
+  .b:hover{background:#2c313b}
+  .b:disabled{opacity:.3;cursor:default}
+  .b.sm{padding:3px 8px}
+  .b.warn{background:#3a1d1d;color:#ffb3b3}.b.warn:hover{background:#4a2222}
+  .step b{min-width:44px;text-align:center;font-size:15px}
+  .step small{color:#6b7380;margin-left:-4px}
+  .seg{display:flex;background:#0f1115;border-radius:9px;padding:2px;gap:2px}
+  .seg button{background:none;border:0;border-radius:7px;padding:4px 10px;color:#9aa3b2;cursor:pointer;font-weight:700}
+  .seg button.on{background:#2c313b;color:#fff}
+  select,input[type=text]{background:#0f1115;border:1px solid #2c313b;border-radius:8px;color:#e6eaf0;padding:5px 8px;font:inherit}
+  input[type=text]{width:110px}
+  .key{min-width:110px;text-align:center;background:#0f1115;border:1px solid #2c313b;border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:800}
+  .key.wait{border-color:var(--acc,#3b82f6);color:var(--acc,#3b82f6)}
+  .dots{display:flex;gap:6px}
+  .dots button{width:24px;height:24px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+  .dots button.on{border-color:#fff}
+  .ico{width:18px;height:18px}
+  .item{display:flex;align-items:center;gap:8px}
+  .path{color:#6b7380;font-size:11px;word-break:break-all;padding:8px 0}
+  .off{opacity:.45}
+  .chr .t b{font-size:14px}
+  .job{display:inline-block;width:16px;height:16px;background:var(--jc);-webkit-mask:var(--jm) center/contain no-repeat;mask:var(--jm) center/contain no-repeat;vertical-align:-3px;margin-right:4px}
+
+  /* 크기 조절: 오른쪽 끝·아래 끝·오른쪽 아래 모서리 */
+  .grip{position:absolute;z-index:5}
+  .grip.r{top:44px;right:0;width:6px;bottom:14px;cursor:ew-resize}
+  .grip.bt{left:0;right:14px;bottom:0;height:6px;cursor:ns-resize}
+  .grip.rb{right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize}
+</style>
+</head>
+<body>
+<div class="win">
+  <header data-handle>
+    <strong>설정</strong>
+    <nav class="tabs">
+      <button type="button" data-tab="common">공통</button>
+      <button type="button" data-tab="homework">숙제</button>
+      <button type="button" data-tab="assets">재산</button>
+      <button type="button" data-tab="chars">캐릭터</button>
+    </nav>
+    <button type="button" class="x" data-close title="닫기">×</button>
+  </header>
+  <main id="body">불러오는 중…</main>
+  <div class="grip r" data-grip="r"></div><div class="grip bt" data-grip="b"></div><div class="grip rb" data-grip="rb"></div>
+</div>
+<script>
+(() => {
+  const api = () => window.pywebview?.api;
+  const post = cmd => fetch("/api/cmd", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(cmd)}).catch(() => {});
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+  let info = {chars: [], ui: {}, accounts: []};
+  let tab = localStorage.getItem("settingsTab") || "common";
+  let armed = null, armTimer = 0;                      // 초기화 버튼: 한 번 누르면 "한 번 더" 상태 (5초)
+  let waitKey = null, hkDup = false;      // hkDup = 다른 칸과 같은 키를 눌렀음 (칸 안에 안내)                                  // 단축키 입력 기다리는 칸
+
+  const ACCENT = {blue: "#3b82f6", teal: "#14b8a6", purple: "#8b5cf6", orange: "#f97316"};
+  const HW = {rudra: ["rudra", "루드라"], erosionPurification: ["erosion", "침식의 정화소"], muspelChalice: ["muspel", "무스펠의 성배"],
+    lament: ["lament", "비탄의 설원"], nightmare: ["nightmare", "악몽"], corridor: ["corridor", "회랑"], awakeningBattle: ["awakening", "각성전"]};
+  const MONEY = {kinah: ["kina", "키나"], boundKinah: ["bound-kina", "각인 키나"], enhancementStone: ["stone", "강화석"], abyssPoints: ["abyss", "어비스 포인트"]};
+  const JOB = {"치유성": ["#e7cf7d", "cleric"], "수호성": ["#7da0f9", "templar"], "궁성": ["#62b18f", "ranger"], "마도성": ["#b78cf2", "sorcerer"],
+    "검성": ["#86ddf3", "gladiator"], "살성": ["#a4e79b", "assassin"], "호법성": ["#e4a55b", "chanter"], "정령성": ["#cf6bd0", "spiritmaster"], "권성": ["#d86868", "gwonseong"]};
+  const HOURS = [[5, "수요일 00:00 부터"], [8, "화요일 21:00 부터"], [11, "화요일 18:00 부터"], [14, "화요일 15:00 부터"], [17, "화요일 12:00 부터"], [24, "화요일 05:00 부터"]];
+  const TARGETS = [[1e7, "1천만"], [5e7, "5천만"], [1e8, "1억"], [3e8, "3억"], [5e8, "5억"], [1e9, "10억"]];
+  const UI_BASE = {scale: 140, font: 9, height: 48};
+
+  // ---------- 조각 ----------
+  const row = (title, sub, ctl, cls = "") =>
+    `<div class="row ${cls}"><div class="t"><span>${title}</span>${sub ? `<small>${sub}</small>` : ""}</div><div class="ctl">${ctl}</div></div>`;
+  const sw = (attr, on) => `<label class="sw"><input type="checkbox" ${attr} ${on ? "checked" : ""}><i></i></label>`;
+  const uiSw = (k, title, sub) => row(title, sub, sw(`data-uisw="${k}"`, info.ui[k]));
+  const raSw = (k, title, sub) => row(title, sub, sw(`data-ra="${k}"`, (info.resetAlert || {})[k]));
+  const step = (k, title, sub, unit, d) => row(title, sub, `<span class="ctl step">
+      <button class="b sm" type="button" data-step="${k}" data-d="-${d}">−</button><b>${info.ui[k] ?? ""}</b><small>${unit}</small>
+      <button class="b sm" type="button" data-step="${k}" data-d="${d}">＋</button></span>`);
+  const seg = (k, title, sub, opts) => row(title, sub, `<div class="seg">${opts.map(([v, label]) =>
+      `<button type="button" class="${info.ui[k] === v ? "on" : ""}" data-seg="${k}" data-v="${v}">${label}</button>`).join("")}</div>`);
+  const wipeBtn = k => info.frozen
+      ? `<button class="b warn" type="button" data-wipe="${k}">${armed === k ? "정말 초기화할까요? 한 번 더 누르세요" : "초기화"}</button>`
+      : `<small style="color:#6b7380">설치한 데바로그에서만 동작해요</small>`;
+  const grp = (title, body) => `<section class="grp">${title ? `<h3>${title}</h3>` : ""}${body}</section>`;
+  const ico = n => `<i class="ico" style="background-image:url(icons/${n}.svg)"></i>`;
+  // 순서 + 보이기 목록 (숙제·재산 공통)
+  const orderList = (orderKey, hiddenKey, names) => {
+    const order = info.ui[orderKey] || Object.keys(names), hidden = info.ui[hiddenKey] || [];
+    return order.map((k, i) => {
+      const [icon, label] = names[k] || [k, k];
+      const off = hidden.includes(k);
+      return row(`<span class="item">${ico(icon)}${label}</span>`, "", `
+        <button class="b sm" type="button" data-ord="${orderKey}" data-k="${k}" data-d="-1" ${i === 0 ? "disabled" : ""}>▲</button>
+        <button class="b sm" type="button" data-ord="${orderKey}" data-k="${k}" data-d="1" ${i === order.length - 1 ? "disabled" : ""}>▼</button>
+        ${sw(`data-show="${hiddenKey}" data-k="${k}"`, !off)}`, off ? "off" : "");
+    }).join("");
+  };
+
+  // ---------- 탭 ----------
+  const pages = {
+    common: () => {
+      const ui = info.ui;
+      return grp("창", row("항상 위에 표시", "", sw("data-topmost", info.topmost)) +
+          step("opacity", "창 투명도", "100 = 불투명", "%", 5) +
+          row("창 위치 초기화", "창이 화면 밖으로 나가서 안 보일 때", `<button class="b" type="button" data-resetpos>왼쪽 위로</button>`) +
+          uiSw("hideWhenGameClosed", "게임이 꺼지면 창 숨기기", "아이온2를 켜면 다시 나와요"))
+        + grp("화면", step("scale", "전체 배율", "", "%", 5) +
+          step("nameSize", "캐릭터 이름 크기", "", "px", 1) +
+          step("cpSize", "전투력 글씨", "이름 아래", "px", 1) +
+          step("topSize", "맨 위 줄 글씨", "알림·버튼", "px", 1) +
+          step("accSize", "계정 탭 글씨", "계정 이름·재산·창고", "px", 1) +
+          uiSw("showCp", "이름 아래 전투력 표시", "") +
+          row("강조색", "버튼·계정 탭·현재 캐릭터 색", `<div class="dots">${Object.entries(ACCENT).map(([k, c]) =>
+            `<button type="button" class="${ui.accent === k ? "on" : ""}" style="background:${c}" data-seg="accent" data-v="${k}" title="${k}"></button>`).join("")}</div>`) +
+          seg("startMode", "켤 때 처음 화면", "", [["homework", "숙제"], ["assets", "재산"], ["compact", "맨 위 줄만"]]) +
+          row("", "", `<button class="b" type="button" data-ui-reset>크기 기본값으로</button>`))
+        + grp("단축키", `<p class="t" style="margin:2px 0 6px"><small>게임이나 이 창이 앞에 있을 때만 동작 · 칸을 누르고 새 조합을 누르세요 (Ctrl/Alt/Shift + 글자·숫자·F키)</small></p>` +
+          row("숙제 칸 열기/닫기", "", `<span class="key ${waitKey === "hkHomework" ? "wait" : ""}" data-hk="hkHomework">${waitKey === "hkHomework" ? (hkDup ? "다른 칸과 같은 키예요 · 다시 누르세요" : "누르세요…") : esc(ui.hkHomework)}</span>`) +
+          row("재산 칸 열기/닫기", "", `<span class="key ${waitKey === "hkAssets" ? "wait" : ""}" data-hk="hkAssets">${waitKey === "hkAssets" ? (hkDup ? "다른 칸과 같은 키예요 · 다시 누르세요" : "누르세요…") : esc(ui.hkAssets)}</span>`))
+        + grp("프로그램", `<div class="path">데이터 폴더: ${esc(info.data || "")}</div>` +
+          row("윈도우 시작 시 자동 실행", "로그인하면 바로 켜져요 (관리자 확인 창 없이)", sw("data-autostart", info.autostart)) +
+          uiSw("ghubSwitch", "G HUB 프로필 자동 전환",
+            "접속한 캐릭터의 직업명이 들어간 G HUB 프로필로 바꿔요 (예: 아이온 수호성)<br>직업마다 프로필은 하나만 · G HUB가 켜져 있어야 해요 · 게임에는 아무 입력도 안 보내요") +
+          row("결산 정보 초기화", "키나·던전 기록을 비워요 · 캐릭터·숙제·재산·설정은 그대로", wipeBtn("report")) +
+          row("프로그램 전체 초기화", "모든 기록과 설정을 비워요 · 처음 설치한 상태로", wipeBtn("all")) +
+          row("숙제관리 끄기", "",`<button class="b warn" type="button" data-quit>프로그램 종료</button>`) +
+          `<div class="path" style="text-align:right">DAEVA LOG v${esc(info.version || "")}</div>`);
+    },
+    homework: () => {
+      const ra = info.resetAlert || {};
+      return grp("숙제 칸", step("font", "숙제·재산 칸 글씨", "", "px", 1) + step("height", "캐릭터 줄 높이", "", "px", 2) +
+          uiSw("hideDone", "끝난 숙제 숨기기", "\"완\" 칸을 안 보여 줘요") +
+          uiSw("dimDoneChars", "숙제 다 끝낸 캐릭터 흐리게", "남은 캐릭터만 눈에 띄게") +
+          seg("odeTotal", "맨 위 줄 총 오드", "", [["including-charged", "충전 포함"], ["current", "현재만"], ["hidden", "숨기기"]]))
+        + grp("보여 줄 숙제와 순서", orderList("hwOrder", "hwHidden", HW))
+        + grp("리셋 전 알림 <small style=\"color:#6b7380;font-weight:400\">(수요일 05:00 초기화 전)</small>",
+          raSw("on", "남은 주간 숙제 빨갛게", "") +
+          row("언제부터", "한국 시각", `<select data-ra-hours>${HOURS.map(([h, l]) => `<option value="${h}" ${Number(ra.hours) === h ? "selected" : ""}>${l}</option>`).join("")}
+            ${HOURS.some(([h]) => h === Number(ra.hours)) ? "" : `<option value="${ra.hours}" selected>리셋 ${ra.hours}시간 전</option>`}</select>`) +
+          raSw("ode", "오드가 곧 꽉 차면 주황", "") +
+          step("odeWarnHours", "　└ 몇 시간 전부터", "", "시간", 1) +
+          raSw("preview", "지금 미리 보기", "시간 상관없이 켜 보기"));
+    },
+    assets: () => grp("재산 칸",
+          seg("numFormat", "숫자 표시", "", [["man", "만 단위 (1278만)"], ["full", "전체 (12,784,320)"]]) +
+          uiSw("propIncludeBound", "재산 합계에 각인 키나 포함", "계정 줄 '재산'과 맨 위 '총 키나'"))
+        + grp("보여 줄 재화와 순서", orderList("moneyOrder", "moneyHidden", MONEY))
+        + grp("수익·지출 카드", uiSw("showSums", "맨 아래 수익·지출 카드 보이기", "") +
+          row("막대 목표값", "키나가 이만큼이면 막대가 꽉 차요", `<select data-target>${TARGETS.map(([v, l]) =>
+            `<option value="${v}" ${Number(info.ui.sumTarget) === v ? "selected" : ""}>${l}</option>`).join("")}</select>`) +
+          row("수익 0 으로", "지금까지 모은 수익 기록을 지워요", `<button class="b warn" type="button" data-reset="income">수익 초기화</button>`) +
+          row("지출 0 으로", "", `<button class="b warn" type="button" data-reset="expense">지출 초기화</button>`)),
+    chars: () => grp("계정 <small style=\"color:#6b7380;font-weight:400\">(창고가 같은 캐릭터끼리 자동으로 묶어요)</small>",
+          (info.accounts || []).map(a => row(esc(a.name), `${esc(a.server)} · ${info.chars.filter(c => c.account === a.id).length}캐릭`,
+            `<button class="b" type="button" data-acc-rename="${esc(a.id)}">이름 바꾸기</button>`)).join("") || row("아직 없어요", "", ""))
+        + grp("캐릭터 <small style=\"color:#6b7380;font-weight:400\">(▲▼ 순서 · 별명은 화면에 이름 대신 · 스위치 끄면 숨기기)</small>",
+          info.chars.map((c, i) => {
+            const [color, key] = JOB[c.job] || ["#9aa3b2", "cleric"];
+            const k = encodeURIComponent(c.key);
+            return row(`<b><i class="job" style="--jc:${color};--jm:url(icons/job-${key}.svg)"></i>${esc(c.name)}</b>`,
+              `${esc(c.server)}${c.job ? " · " + esc(c.job) : ""}`, `
+              <input type="text" maxlength="12" placeholder="별명" value="${esc(c.nick)}" data-nick="${k}">
+              <select data-acc-of="${k}" title="이 캐릭터의 계정">
+                ${(info.accounts || []).map(a => `<option value="${esc(a.id)}" ${a.id === c.account ? "selected" : ""}>${esc(a.name)}${a.id === c.account && c.manual ? " (고정)" : ""}</option>`).join("")}
+                <option value="new">＋ 새 계정</option>${c.manual ? '<option value="auto">↺ 자동으로</option>' : ""}
+              </select>
+              <button class="b sm" type="button" data-move="${k}" data-d="-1" ${i === 0 ? "disabled" : ""}>▲</button>
+              <button class="b sm" type="button" data-move="${k}" data-d="1" ${i === info.chars.length - 1 ? "disabled" : ""}>▼</button>
+              ${sw(`data-hide="${k}" title="화면에 보이기"`, !c.hidden)}
+              <button class="b sm warn" type="button" data-del="${k}">삭제</button>`, `chr ${c.hidden ? "off" : ""}`);
+          }).join("") || row("아직 없어요. 캐릭터로 접속하면 생겨요.", "", ""))
+  };
+
+  async function load() {
+    try { info = await (await fetch("/api/settings", {cache: "no-store"})).json(); } catch {}
+    render();
+  }
+  function render() {
+    if (!pages[tab]) tab = "common";
+    document.documentElement.style.setProperty("--acc", ACCENT[info.ui.accent] || ACCENT.blue);
+    document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+    const main = document.querySelector("#body"), y = main.scrollTop;
+    main.innerHTML = pages[tab]();
+    main.scrollTop = y;
+  }
+  async function setUi(patch) {
+    const old = info.ui.scale;
+    info.ui = {...info.ui, ...patch};
+    render();
+    await post({type: "ui", ...patch});
+    if ("scale" in patch && api() && old && patch.scale !== old) api().scale_main_width(patch.scale / old);
+  }
+
+  document.addEventListener("click", async e => {
+    const t = e.target.closest("button, input, [data-hk]");
+    if (!t) return;
+    const d = t.dataset;
+    if (d.tab) { tab = d.tab; localStorage.setItem("settingsTab", tab); waitKey = null; document.querySelector("#body").scrollTop = 0; return render(); }
+    if ("close" in d) return api() ? api().close_settings() : window.close();
+    if ("quit" in d) { if (await ask({title: "프로그램 끄기", msg: "숙제관리 프로그램을 끌까요?", ok: "끄기", danger: true})) api()?.quit(); return; }
+    if (d.wipe) {                            // 초기화: 두 번 눌러야 실행. 기록은 '초기화_백업_…' 폴더로 옮기고 프로그램이 다시 켜짐
+      clearTimeout(armTimer);
+      if (armed !== d.wipe) { armed = d.wipe; armTimer = setTimeout(() => { armed = null; render(); }, 5000); return render(); }
+      armed = null;
+      t.disabled = true; t.textContent = "초기화 중… 곧 다시 켜져요";
+      try {
+        const r = await (await fetch("/api/cmd", {method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({type: "resetData", kind: d.wipe})})).json();
+        if (!r.ok) { t.disabled = false; t.textContent = r.error || "초기화하지 못했어요"; }
+      } catch {}
+      return;
+    }
+    if ("resetpos" in d) { api()?.reset_main_position?.(); return; }
+    if ("autostart" in d) {
+      t.disabled = true;
+      try {
+        const r = await (await fetch("/api/cmd", {method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({type: "autostart", on: t.checked})})).json();
+        info.autostart = !!r.on;
+      } catch {}
+      return render();                       // 실제 등록 결과로 다시 표시
+    }
+    if ("topmost" in d) { info.topmost = t.checked; return post({type: "topmost", on: t.checked}); }
+    if (d.uisw) return setUi({[d.uisw]: t.checked});
+    if (d.ra) { info.resetAlert = {...(info.resetAlert || {}), [d.ra]: t.checked}; return post({type: "resetAlert", [d.ra]: t.checked}); }
+    if (d.step) {
+      const lim = {scale: [75, 200], font: [8, 14], height: [32, 64], opacity: [40, 100], nameSize: [11, 22], cpSize: [9, 18], topSize: [10, 18], accSize: [11, 20], odeWarnHours: [1, 24],
+      }[d.step];
+      const v = Math.max(lim[0], Math.min(lim[1], Number(info.ui[d.step]) + Number(d.d)));
+      return setUi({[d.step]: v});
+    }
+    if (d.seg) return setUi({[d.seg]: d.v});
+    if ("uiReset" in d) return setUi({...UI_BASE, nameSize: 15, cpSize: 12, topSize: 12, accSize: 14, opacity: 100});
+    if (d.hk) { waitKey = waitKey === d.hk ? null : d.hk; hkDup = false; return render(); }
+    if (d.ord) {
+      const list = [...info.ui[d.ord]], i = list.indexOf(d.k), j = i + Number(d.d);
+      if (i < 0 || j < 0 || j >= list.length) return;
+      [list[i], list[j]] = [list[j], list[i]];
+      return setUi({[d.ord]: list});
+    }
+    if (d.show) {
+      const hid = (info.ui[d.show] || []).filter(x => x !== d.k);
+      if (!t.checked) hid.push(d.k);
+      return setUi({[d.show]: hid});
+    }
+    if (d.reset) {
+      const name = d.reset === "income" ? "수익" : "지출";
+      if (await ask({title: `${name} 초기화`, msg: `${name}을 0 으로 초기화할까요?<br><small>되돌릴 수 없어요</small>`, ok: "초기화", danger: true})) await post({type: "resetIncomeExpense", key: d.reset});
+      return;
+    }
+    if (d.accRename) {
+      const a = (info.accounts || []).find(x => x.id === d.accRename);
+      const r = await ask({title: "계정 이름", fields: [{label: "이름", hint: "예: 본케, 부캐", value: a?.name || "", max: 40}]});
+      const name = r?.[0];
+      if (name) { await post({type: "accountRename", account: d.accRename, text: name}); load(); }
+      return;
+    }
+    if (d.move) { await post({type: "moveCharacter", key: decodeURIComponent(d.move), dir: Number(d.d)}); return load(); }
+    if (d.hide) { await post({type: "charHide", key: decodeURIComponent(d.hide), on: !t.checked}); return load(); }
+    if (d.del) {
+      const key = decodeURIComponent(d.del);
+      if (await ask({title: "캐릭터 지우기", msg: `${esc(key)} 를 목록에서 지울까요?`, ok: "지우기", danger: true})) { await post({type: "deleteCharacter", key}); load(); }
+    }
+  });
+
+  document.addEventListener("change", async e => {
+    const t = e.target, d = t.dataset;
+    if (d.accOf) { await post({type: "setAccount", key: decodeURIComponent(d.accOf), account: t.value}); return load(); }
+    if (d.nick !== undefined) { await post({type: "charNick", key: decodeURIComponent(d.nick), text: t.value}); return load(); }
+    if ("raHours" in d) { info.resetAlert = {...(info.resetAlert || {}), hours: Number(t.value)}; return post({type: "resetAlert", hours: Number(t.value)}); }
+    if ("target" in d) return setUi({sumTarget: Number(t.value)});
+  });
+
+  // 단축키 입력: 칸을 누른 뒤 Ctrl/Alt/Shift + 키
+  document.addEventListener("keydown", e => {
+    if (!waitKey) return;
+    e.preventDefault();
+    if (e.key === "Escape") { waitKey = null; return render(); }
+    let k = e.code.startsWith("Key") ? e.code.slice(3) : e.code.startsWith("Digit") ? e.code.slice(5) : /^F([1-9]|1[0-2])$/.test(e.code) ? e.code : "";
+    if (!k || !(e.ctrlKey || e.altKey || e.shiftKey)) return;      // 조합 키 + 글자가 될 때까지 기다림
+    const combo = [e.ctrlKey && "Ctrl", e.altKey && "Alt", e.shiftKey && "Shift", k].filter(Boolean).join("+");
+    const other = waitKey === "hkHomework" ? "hkAssets" : "hkHomework";
+    if (info.ui[other] === combo) { hkDup = true; return render(); }      // 같은 키 → 칸 안에 안내 (OS 알림창 대신)
+    const key = waitKey;
+    waitKey = null;
+    hkDup = false;
+    setUi({[key]: combo});
+  });
+
+  // 머리줄 잡고 창 옮기기 / 끝 잡고 크기 조절
+  let drag = null, frame = 0;
+  document.addEventListener("mousedown", e => {
+    if (e.button !== 0) return;
+    const grip = e.target.closest("[data-grip]");
+    if (grip) { e.preventDefault(); drag = {mode: grip.dataset.grip, sx: e.screenX, sy: e.screenY, w: window.innerWidth, h: window.innerHeight}; return; }
+    if (!e.target.closest("[data-handle]") || e.target.closest("button")) return;
+    e.preventDefault();
+    drag = {mode: "move", ox: e.clientX, oy: e.clientY};
+  });
+  document.addEventListener("mousemove", e => {
+    if (!drag || frame || !api()) return;
+    const sx = e.screenX, sy = e.screenY;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (!drag) return;
+      if (drag.mode === "move") return api().move_settings(sx - drag.ox, sy - drag.oy);
+      const w = drag.mode === "b" ? drag.w : drag.w + (sx - drag.sx);
+      const h = drag.mode === "r" ? drag.h : drag.h + (sy - drag.sy);
+      api().resize_settings?.(w, h);
+    });
+  });
+  document.addEventListener("mouseup", () => { drag = null; });
+  load();
+})();
+</script>
+</body>
+</html>

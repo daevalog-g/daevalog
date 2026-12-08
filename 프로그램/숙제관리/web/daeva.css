@@ -1,0 +1,112 @@
+/* DAEVA LOG 공통 스타일 — 메인 화면(daeva.html) + 결산·주간·설정 창이 같이 씀. 외부 파일(글꼴·아이콘) 없이 동작 */
+:root{
+  --bg:#0f1115;--card:#181b21;--card2:#1e2a40;--chip:#22262e;--chip-h:#2c313b;--line:#262b33;
+  --txt:#e6eaf0;--sub:#9aa3b2;--dim:#6b7380;--blue:#3b82f6;--gold:#d6c48f;--teal:#3b82f6;
+  --red:#ff6b6b;--orange:#ff9f43;--green:#3ecf6e;
+  --f:9px;--h:48px;--namew:auto;
+  font-family:"맑은 고딕","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:"맑은 고딕","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+html,body{user-select:none;-webkit-user-select:none}
+button,input,select,textarea{font:inherit}
+input,textarea,[contenteditable="true"]{user-select:text;-webkit-user-select:text}
+body.daeva button{color:inherit;cursor:pointer}
+
+/* ---------- 메인 화면 (body.daeva 안에서만) ---------- */
+html.floater,html.floater body{background:transparent;overflow:hidden}
+body.daeva{font-size:13px;user-select:none;overflow-x:hidden}
+body.daeva ::-webkit-scrollbar{display:none}
+body.daeva #board{display:flex;flex-direction:column;gap:0;padding:6px 8px}
+body.daeva .ico{display:inline-block;width:1.3em;height:1.3em;background:center/contain no-repeat;flex:none;vertical-align:middle}
+body.daeva .job{display:inline-block;flex:none;width:22px;height:22px;background:var(--jc,#9aa3b2);
+  -webkit-mask:var(--jm) center/contain no-repeat;mask:var(--jm) center/contain no-repeat}
+
+/* 맨 위 줄 */
+body.daeva .top{position:relative;display:flex;align-items:center;gap:10px;background:var(--card);border-radius:0;padding:6px 10px;min-height:42px;margin-bottom:0;cursor:default}
+body.daeva .top .brand{font-family:Bahnschrift,"Segoe UI","Malgun Gothic",sans-serif;font-weight:600;letter-spacing:.01em;font-size:calc(var(--top,12px) + 1px);white-space:nowrap}
+body.daeva .top .job{width:22px;height:22px}
+body.daeva .ghub{padding:3px 8px;border-radius:8px;font-weight:700;font-size:calc(var(--top,12px) + 1px);background:var(--chip);color:var(--sub,#aab4c3);white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis}
+body.daeva .top .total{display:flex;align-items:baseline;gap:8px;white-space:nowrap;color:var(--sub);font-size:var(--top,12px)}
+body.daeva .top .total b{color:var(--txt);font-size:calc(var(--top,12px) + 1px)}
+body.daeva .top .center{flex:1;min-width:0;display:flex;justify-content:flex-start}
+body.daeva .pill{background:#3a1d1d;color:#ffb3b3;border-radius:9px;padding:4px 10px;font-size:var(--top,12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.daeva .pill.urgent{background:#5a1d1d;color:#fff;box-shadow:inset 0 0 0 1.5px var(--red)}
+body.daeva .modes{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:11px}
+body.daeva .modes button{background:var(--chip);border:0;border-radius:8px;padding:6px 11px;font-size:var(--top,12px);color:#dfe6f0}
+body.daeva .modes button:hover{background:var(--chip-h)}
+body.daeva .modes button.on{background:var(--blue);color:#fff}
+body.daeva .resize{position:absolute;right:0;top:0;bottom:0;width:8px;cursor:ew-resize}
+
+/* 계정 머리줄 */
+body.daeva .acc{display:flex;align-items:center;gap:10px;min-height:32px;border-bottom:2px solid var(--blue);margin-top:0}
+body.daeva .acc .tab{display:flex;align-items:center;gap:6px;background:var(--blue);color:#fff;font-weight:800;font-size:var(--acc,14px);border:0;border-radius:10px 10px 0 0;padding:6px 12px;align-self:stretch}
+body.daeva .acc.collapsed .tab{border-radius:10px}
+body.daeva .acc.collapsed{border-bottom-color:transparent}
+body.daeva .acc .tab .pen{width:12px;height:12px;background:#fff;opacity:.7;-webkit-mask:url(icons/pencil.svg) center/contain no-repeat;mask:url(icons/pencil.svg) center/contain no-repeat}
+body.daeva .acc .tab .pen:hover{opacity:1}
+body.daeva .acc .srv{color:#dfe6f0;font-weight:700}
+body.daeva .acc .cnt{color:var(--dim);font-size:calc(var(--acc,14px) - 2px)}
+body.daeva .acc .sp{flex:1}
+body.daeva .acc .box{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:10px;padding:4px 10px;font-size:calc(var(--acc,14px) - 2px);color:var(--sub);white-space:nowrap}
+body.daeva .acc .box b{color:var(--txt);font-size:var(--acc,14px)}
+
+/* 캐릭터 줄 */
+body.daeva .row{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:0;border-bottom:1px solid rgba(255,255,255,.05);min-height:var(--h);padding:3px 10px 3px 8px}
+body.daeva .row.cur{background:var(--card2);box-shadow:inset 3px 0 0 var(--blue),inset -4px 0 0 var(--jc)}
+body.daeva .row.other{opacity:.55}
+body.daeva .row .job{opacity:.85}
+body.daeva .who{width:var(--namew);flex:none;min-width:0;line-height:1.15}
+body.daeva .who .nm{font-size:var(--name,15px);font-weight:700;white-space:nowrap}
+body.daeva .who .cp{display:flex;align-items:center;gap:3px;color:var(--sub);font-size:var(--cp,12px);white-space:nowrap}
+body.daeva .who .cp .ico{width:12px;height:12px}
+body.daeva .chips{flex:1;display:flex;flex-wrap:wrap;gap:3px;min-width:0;row-gap:3px}
+body.daeva .chip{display:inline-flex;align-items:center;justify-content:center;gap:3px;background:var(--chip);border-radius:8px;padding:3px 5px;min-width:calc(var(--f) * 1.25 + 24px)}
+body.daeva .chip .ico{width:calc(var(--f) * 1.15);height:calc(var(--f) * 1.15)}
+body.daeva .chip b{font-size:calc(var(--f) + 2px);font-weight:800;white-space:nowrap}
+body.daeva .chip.done{opacity:.18}
+body.daeva .chip.left{background:rgba(255,60,60,.26);box-shadow:inset 0 0 0 1.5px var(--red);color:#ffd0d0;opacity:1}
+body.daeva .chips.money .chip b{font-size:calc(var(--f) + 1px)}
+body.daeva .ode{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;width:calc(var(--f) * 7.4 + 8px)}
+body.daeva .ode .v{display:flex;align-items:center;gap:4px;font-weight:800;font-size:var(--f);color:var(--jc);white-space:nowrap}
+body.daeva .ode .v .ico{width:calc(var(--f) * 1.3);height:calc(var(--f) * 1.3)}
+body.daeva .ode .bar{width:100%;height:4px;background:#2a2f38;border-radius:3px;overflow:hidden}
+body.daeva .ode .bar u{display:block;height:100%;background:var(--jc);text-decoration:none}
+body.daeva .ode.warn .v{color:var(--orange)}.ode.warn .bar u{background:var(--orange)}
+
+/* 수익·지출 */
+body.daeva .money2{display:flex;gap:0;margin-top:0}
+body.daeva .sum{position:relative;flex:1;display:flex;align-items:center;gap:10px;background:var(--card);border-radius:0;padding:8px 10px 8px 14px;overflow:hidden}
+body.daeva .sum .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(59,130,246,.22),rgba(59,130,246,.06));pointer-events:none}
+body.daeva .sum>span{position:relative;font-size:14px;color:var(--sub)}
+body.daeva .sum .vals{position:relative;flex:1;display:flex;flex-direction:column;align-items:flex-end}
+body.daeva .sum .vals div{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:800}
+body.daeva .sum .vals .ico{width:18px;height:18px}
+body.daeva .empty{background:var(--card);border-radius:12px;padding:14px;color:var(--sub);text-align:center}
+body.daeva .sum.vbad{box-shadow:inset 0 0 0 2px #ef4444}
+body.daeva .vbad-tag{position:relative;flex:none;background:#ef4444;color:#fff;font-size:12px;font-weight:800;padding:3px 10px;border-radius:8px;white-space:nowrap}
+body.daeva .vline .vbad-tag{display:inline-block}
+body.daeva .vline{background:var(--card);padding:3px 14px 5px;font-size:11px;text-align:right;border-top:1px solid rgba(255,255,255,.05)}
+/* 칸은 다 붙이고 전체 바깥 모서리 4개만 둥글게 */
+body.daeva #board>.card:first-child{border-top-left-radius:12px;border-top-right-radius:12px}
+body.daeva #board>.card:last-child{border-bottom-left-radius:12px;border-bottom-right-radius:12px}
+body.daeva #board>.money2:last-child>.card:first-child{border-bottom-left-radius:12px}
+body.daeva #board>.money2:last-child>.card:last-child{border-bottom-right-radius:12px}
+body.daeva .top .total .warn{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#5a4513;color:#ffd166;font-size:10px;font-weight:800;cursor:help;align-self:center}
+/* 계정 이름 그 자리에서 고치기 (daeva.js) */
+body.daeva input.acc-rename{width:120px;background:#0b1922;border:1px solid #3b82f6;color:#dfeef3;border-radius:6px;padding:2px 6px;font:inherit;font-size:var(--acc,14px);font-weight:700}
+/* 창 안 대화상자 (ask.js) — 결산·주간·설정 창 공용 */
+.dlg button{background:#24343d;border:1px solid #3c5966;color:#dfeef3;cursor:pointer;font:inherit}.dlg button:hover{background:#2e4550}
+.dlg input{background:#0b1922;border:1px solid #304650;color:#dfeef3;font:inherit}
+.dlg-bg{position:fixed;inset:0;z-index:50;background:rgba(5,10,14,.6);display:flex;align-items:center;justify-content:center}
+.dlg{width:300px;background:#14242d;border:1px solid #3c5966;border-radius:12px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.dlg h4{margin:0 0 10px;font-size:14px}
+.dlg p{margin:0 0 10px;color:#cfe3ea;line-height:1.5}.dlg p small{color:#8aa3ad}
+.dlg label{display:block;margin-bottom:10px}
+.dlg label span{display:block;margin-bottom:4px;color:#b5c7ce;font-size:12px}.dlg label small{color:#6f8a95}
+.dlg input{width:100%;box-sizing:border-box;padding:7px 9px;font-size:13px;border-radius:8px}
+.dlg input:focus{outline:none;border-color:#3b82f6}
+.dlg .btns{display:flex;justify-content:flex-end;gap:6px;margin-top:4px}
+.dlg .btns button{padding:5px 14px;border-radius:8px}
+.dlg .ok{background:#3b82f6;border-color:#3b82f6;color:#fff}.dlg .ok:hover{background:#4b90ff}
+.dlg .ok.danger{background:#d33;border-color:#d33}
